@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroLearn - Intelligent Learning Platform</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Navigation Header -->
+        <header class="header">
+            <div class="container">
+                <div class="header-content">
+                    <h1 class="logo">🧠 NeuroLearn</h1>
+                    <nav class="nav">
+                        <button class="nav-btn active" data-page="dashboard">Dashboard</button>
+                        <button class="nav-btn" data-page="flashcards">Flashcards</button>
+                        <button class="nav-btn" data-page="memory-palace">Memory Palace</button>
+                        <button class="nav-btn" data-page="speaking-lab">Speaking Lab</button>
+                        <button class="nav-btn" data-page="progress">Progress</button>
+                        <button class="nav-btn" data-page="settings">Settings</button>
+                    </nav>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Page -->
+        <main id="dashboard-page" class="page active">
+            <div class="container">
+                <div class="page-header">
+                    <h2>Your Learning Dashboard</h2>
+                    <p id="current-date"></p>
+                </div>
+                
+                <!-- Daily Stats -->
+                <section class="stats-grid">
+                    <div class="stat-card">
+                        <h3>📚 Due Cards</h3>
+                        <div class="stat-value" id="due-cards-count">0</div>
+                        <p class="stat-label">Ready to review</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>🔥 Study Streak</h3>
+                        <div class="stat-value" id="study-streak">0</div>
+                        <p class="stat-label">Days</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>⏱️ Today's Progress</h3>
+                        <div class="stat-value" id="study-time">0</div>
+                        <p class="stat-label">Minutes studied</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>🎯 Daily Goal</h3>
+                        <div class="stat-value" id="daily-goal-progress">0%</div>
+                        <p class="stat-label">Completed</p>
+                    </div>
+                </section>
+
+                <!-- Session Suggestions -->
+                <section class="session-suggestions">
+                    <h3>Suggested Sessions</h3>
+                    <div class="session-grid" id="session-suggestions">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </section>
+
+                <!-- Habit Tracker -->
+                <section class="habits-section">
+                    <h3>Today's Habits</h3>
+                    <div class="habits-grid" id="habits-tracker">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Flashcards Page -->
+        <main id="flashcards-page" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h2>Flashcard SRS</h2>
+                    <div class="page-actions">
+                        <button class="btn btn--secondary" id="create-flashcard-btn">+ Create Card</button>
+                        <button class="btn btn--primary" id="study-session-btn">Start Study Session</button>
+                    </div>
+                </div>
+
+                <!-- Study Session View -->
+                <div id="study-view" class="study-container hidden">
+                    <div class="study-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="study-progress"></div>
+                        </div>
+                        <p class="progress-text"><span id="current-card-num">1</span> of <span id="total-cards">10</span></p>
+                    </div>
+                    
+                    <div class="flashcard" id="study-card">
+                        <div class="card-content">
+                            <div class="card-front" id="card-front">
+                                <p>Click to reveal answer</p>
+                            </div>
+                            <div class="card-back hidden" id="card-back">
+                                <p></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="study-controls">
+                        <button class="btn btn--secondary" id="show-answer-btn">Show Answer</button>
+                        <div class="rating-buttons hidden" id="rating-buttons">
+                            <p>How well did you remember this?</p>
+                            <div class="rating-grid">
+                                <button class="rating-btn" data-rating="1">1 - Again</button>
+                                <button class="rating-btn" data-rating="2">2 - Hard</button>
+                                <button class="rating-btn" data-rating="3">3 - Good</button>
+                                <button class="rating-btn" data-rating="4">4 - Easy</button>
+                                <button class="rating-btn" data-rating="5">5 - Perfect</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Creation Modal -->
+                <div class="modal hidden" id="create-card-modal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>Create New Flashcard</h3>
+                            <button class="modal-close" id="close-modal">&times;</button>
+                        </div>
+                        <form id="create-card-form">
+                            <div class="form-group">
+                                <label class="form-label">Front (Question/Prompt):</label>
+                                <textarea class="form-control" id="card-front-input" rows="3" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Back (Answer/Explanation):</label>
+                                <textarea class="form-control" id="card-back-input" rows="3" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Category:</label>
+                                <select class="form-control" id="card-category">
+                                    <option value="vocabulary">Vocabulary</option>
+                                    <option value="concept">Concept</option>
+                                    <option value="anatomy">Anatomy</option>
+                                    <option value="formula">Formula</option>
+                                    <option value="fact">Fact</option>
+                                </select>
+                            </div>
+                            <div class="modal-actions">
+                                <button type="button" class="btn btn--secondary" id="cancel-create">Cancel</button>
+                                <button type="submit" class="btn btn--primary">Create Card</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Card List View -->
+                <div id="cards-list-view">
+                    <div class="cards-grid" id="flashcards-list">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Memory Palace Page -->
+        <main id="memory-palace-page" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h2>Memory Palace Builder</h2>
+                    <div class="page-actions">
+                        <button class="btn btn--secondary" id="create-palace-btn">+ Create Palace</button>
+                    </div>
+                </div>
+
+                <div class="palace-container" id="palace-container">
+                    <!-- Palace list and builder will be populated by JavaScript -->
+                </div>
+
+                <!-- Create Palace Modal -->
+                <div class="modal hidden" id="create-palace-modal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>Create Memory Palace</h3>
+                            <button class="modal-close" id="close-palace-modal">&times;</button>
+                        </div>
+                        <form id="create-palace-form">
+                            <div class="form-group">
+                                <label class="form-label">Palace Name:</label>
+                                <input type="text" class="form-control" id="palace-name" required placeholder="e.g., My House, Office Building">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Description:</label>
+                                <textarea class="form-control" id="palace-description" rows="2" placeholder="Brief description of this location"></textarea>
+                            </div>
+                            <div class="modal-actions">
+                                <button type="button" class="btn btn--secondary" id="cancel-palace">Cancel</button>
+                                <button type="submit" class="btn btn--primary">Create Palace</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Speaking Lab Page -->
+        <main id="speaking-lab-page" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h2>Speaking Lab</h2>
+                    <p>Practice pronunciation and speaking skills</p>
+                </div>
+
+                <div class="speaking-controls">
+                    <div class="record-section">
+                        <button class="btn btn--primary record-btn" id="record-btn">
+                            🎤 Start Recording
+                        </button>
+                        <button class="btn btn--secondary" id="stop-btn" disabled>Stop</button>
+                        <div class="recording-status" id="recording-status"></div>
+                    </div>
+
+                    <div class="transcript-section">
+                        <h3>Transcript</h3>
+                        <div class="transcript-box" id="transcript"></div>
+                    </div>
+
+                    <div class="practice-section">
+                        <h3>Text-to-Speech Practice</h3>
+                        <textarea class="form-control" id="practice-text" rows="3" placeholder="Enter text to practice pronunciation..."></textarea>
+                        <div class="tts-controls">
+                            <button class="btn btn--secondary" id="speak-normal">🔊 Normal Speed</button>
+                            <button class="btn btn--secondary" id="speak-slow">🐌 Slow Speed</button>
+                        </div>
+                    </div>
+
+                    <div class="feedback-section">
+                        <h3>Speaking Feedback</h3>
+                        <div class="feedback-box" id="speaking-feedback">
+                            <p>Record yourself speaking to get feedback on your pronunciation and fluency.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Progress Page -->
+        <main id="progress-page" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h2>Learning Progress</h2>
+                </div>
+
+                <div class="progress-overview">
+                    <div class="progress-cards">
+                        <div class="progress-card">
+                            <h3>📈 Retention Rate</h3>
+                            <div class="progress-value" id="retention-rate">85%</div>
+                            <p>Average success rate</p>
+                        </div>
+                        <div class="progress-card">
+                            <h3>🎯 Cards Mastered</h3>
+                            <div class="progress-value" id="mastered-cards">12</div>
+                            <p>Long-term retention achieved</p>
+                        </div>
+                        <div class="progress-card">
+                            <h3>⭐ Weekly Goal</h3>
+                            <div class="progress-value" id="weekly-progress">67%</div>
+                            <p>This week's completion</p>
+                        </div>
+                    </div>
+
+                    <div class="activity-log">
+                        <h3>Recent Activity</h3>
+                        <div class="activity-list" id="activity-log">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Settings Page -->
+        <main id="settings-page" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h2>Settings</h2>
+                </div>
+
+                <div class="settings-sections">
+                    <section class="settings-section">
+                        <h3>Study Goals</h3>
+                        <div class="form-group">
+                            <label class="form-label">Daily Study Goal (minutes):</label>
+                            <input type="number" class="form-control" id="daily-goal" min="5" max="480" value="30">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Session Length (minutes):</label>
+                            <select class="form-control" id="session-length">
+                                <option value="15">15 minutes</option>
+                                <option value="30" selected>30 minutes</option>
+                                <option value="45">45 minutes</option>
+                                <option value="60">60 minutes</option>
+                            </select>
+                        </div>
+                    </section>
+
+                    <section class="settings-section">
+                        <h3>Notifications</h3>
+                        <div class="form-group">
+                            <label class="form-label">
+                                <input type="checkbox" id="study-reminders"> Study Reminders
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">
+                                <input type="checkbox" id="review-notifications"> Review Notifications
+                            </label>
+                        </div>
+                    </section>
+
+                    <section class="settings-section">
+                        <h3>Data</h3>
+                        <div class="settings-actions">
+                            <button class="btn btn--secondary" id="export-data">Export Data</button>
+                            <button class="btn btn--outline" id="reset-data">Reset All Data</button>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Include core NeuroLearn library -->
+    <script src="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/b10c0dcbeadf77cb6a622e60d7b90643/9eae416b-f6a7-41ae-a453-328989a68cfc/937f499f.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

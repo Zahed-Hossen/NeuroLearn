@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroLearn - Ultimate Learning Platform</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Navigation Header -->
+        <header class="header">
+            <div class="container">
+                <div class="header-content">
+                    <h1 class="logo">🧠 NeuroLearn</h1>
+                    <nav class="nav">
+                        <button class="nav-btn active" data-page="dashboard">Dashboard</button>
+                        <button class="nav-btn" data-page="focus-timer">Focus Timer</button>
+                        <button class="nav-btn" data-page="flashcards">Flashcards</button>
+                        <button class="nav-btn" data-page="tasks">Tasks</button>
+                        <button class="nav-btn" data-page="memory-palace">Memory Palace</button>
+                        <button class="nav-btn" data-page="speaking-lab">Speaking Lab</button>
+                        <button class="nav-btn" data-page="progress">Progress</button>
+                        <button class="nav-btn" data-page="settings">Settings</button>
+                    </nav>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Page -->
+        <main id="dashboard-page" class="page active">
+            <div class="container">
+                <div class="page-header">
+                    <h2>Your Learning Dashboard</h2>
+                    <p id="current-date"></p>
+                </div>
+
+                <!-- Daily Stats -->
+                <section class="stats-grid">
+                    <div class="stat-card glass-card">
+                        <h3>📚 Due Cards</h3>
+                        <div class="stat-value" id="due-cards-count">0</div>
+                        <p class="stat-label">Ready to review</p>
+                    </div>
+                    <div class="stat-card glass-card">
+                        <h3>✅ Active Tasks</h3>
+                        <div class="stat-value" id="active-tasks-count">0</div>
+                        <p class="stat-label">From Todoist</p>
+                    </div>
+                    <div class="stat-card glass-card">
+                        <h3>🔥 Study Streak</h3>
+                        <div class="stat-value" id="study-streak">0</div>
+                        <p class="stat-label">Days</p>
+                    </div>
+                    <div class="stat-card glass-card">
+                        <h3>⏱️ Today's Focus</h3>
+                        <div class="stat-value" id="study-time">0</div>
+                        <p class="stat-label">Minutes focused</p>
+                    </div>
+                </section>
+
+                <!-- Focus Session Suggestions -->
+                <section class="focus-suggestions">
+                    <h3>🎯 Suggested Focus Sessions</h3>
+                    <div class="focus-grid" id="focus-suggestions">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </section>
+
+                <!-- F.A.S.T. Framework Quick Access -->
+                <section class="fast-framework">
+                    <h3>🚀 F.A.S.T. Learning Framework</h3>
+                    <div class="fast-grid">
+                        <div class="fast-card forget-card">
+                            <div class="fast-icon">🧹</div>
+                            <h4>Forget</h4>
+                            <p>Clear preconceptions</p>
+                        </div>
+                        <div class="fast-card active-card">
+                            <div class="fast-icon">⚡</div>
+                            <h4>Active</h4>
+                            <p>Engage fully</p>
+                        </div>
+                        <div class="fast-card state-card">
+                            <div class="fast-icon">🎯</div>
+                            <h4>State</h4>
+                            <p>Manage your state</p>
+                        </div>
+                        <div class="fast-card teach-card">
+                            <div class="fast-icon">👨‍🏫</div>
+                            <h4>Teach</h4>
+                            <p>Learn to teach</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Today's Tasks from Todoist -->
+                <section class="todoist-tasks">
+                    <h3>📋 Today's Learning Tasks</h3>
+                    <div class="tasks-preview" id="tasks-preview">
+                        <div class="loading-state">Syncing with Todoist...</div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Focus Timer Page -->
+        <main id="focus-timer-page" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h2>Focus Timer</h2>
+                    <p>Choose your focus mode and start your learning session</p>
+                </div>
+
+                <!-- Timer Interface -->
+                <div class="timer-interface">
+                    <!-- Mode Selection -->
+                    <div class="timer-modes" id="timer-modes">
+                        <h3>Select Focus Mode</h3>
+                        <div class="modes-grid">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Active Timer -->
+                    <div class="active-timer hidden" id="active-timer">
+                        <div class="timer-display">
+                            <div class="timer-circle">
+                                <svg class="progress-ring" width="300" height="300">
+                                    <circle class="progress-ring-background" cx="150" cy="150" r="140"></circle>
+                                    <circle class="progress-ring-progress" cx="150" cy="150" r="140" id="progress-circle"></circle>
+                                </svg>
+                                <div class="timer-content">
+                                    <div class="timer-time" id="timer-time">25:00</div>
+                                    <div class="timer-mode-name" id="active-mode-name">Pomodoro</div>
+                                    <div class="timer-phase" id="timer-phase">Focus Time</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sound Wave Visualization -->
+                        <div class="sound-waves">
+                            <div class="wave wave1"></div>
+                            <div class="wave wave2"></div>
+                            <div class="wave wave3"></div>
+                            <div class="wave wave4"></div>
+                        </div>
+
+                        <!-- Timer Controls -->
+                        <div class="timer-controls">
+                            <button class="btn btn--secondary" id="pause-timer">⏸️ Pause</button>
+                            <button class="btn btn--outline" id="stop-timer">⏹️ Stop</button>
+                            <button class="btn btn--primary" id="finish-early">✅ Finish Early</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- F.A.S.T. Framework Integration -->
+                <div class="fast-integration" id="fast-integration">
+                    <h3>🚀 Apply F.A.S.T. Framework</h3>
+                    <div class="fast-techniques" id="fast-techniques">
+                        <!-- Will be populated based on selected mode -->
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Tasks Page -->
+        <main id="tasks-page" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h2>Task Manager</h2>
+                    <div class="page-actions">
+                        <button class="btn btn--secondary" id="sync-todoist">🔄 Sync Todoist</button>
+                        <button class="btn btn--primary" id="create-task-btn">+ Add Task</button>
+                    </div>
+                </div>
+
+                <!-- Task Categories -->
+                <div class="task-categories">
+                    <div class="category-filters" id="category-filters">
+                        <button class="filter-btn active" data-category="all">All</button>
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Tasks List -->
+                <div class="tasks-container">
+                    <div class="tasks-grid" id="tasks-grid">
+                        <div class="loading-state">Loading tasks...</div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="task-stats">
+                    <div class="stat-item">
+                        <div class="stat-number" id="completed-today">0</div>
+                        <div class="stat-text">Completed Today</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="pending-tasks">0</div>
+                        <div class="stat-text">Pending Tasks</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="weekly-completion">0%</div>
+                        <div class="stat-text">Weekly Progress</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Flashcards Page -->
+        <main id="flashcards-page" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h2>Flashcard SRS</h2>
+                    <div class="page-actions">
+                        <button class="btn btn--secondary" id="create-flashcard-btn">+ Create Card</button>
+                        <button class="btn btn--primary" id="study-session-btn">Start SRS Session</button>
+                    </div>
+                </div>
+
+                <!-- Study Session View -->
+                <div id="study-view" class="study-container hidden">
+                    <div class="study-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="study-progress"></div>
+                        </div>
+                        <p class="progress-text"><span id="current-card-num">1</span> of <span id="total-cards">10</span></p>
+                    </div>
+
+                    <div class="flashcard glass-card" id="study-card">
+                        <div class="card-content">
+                            <div class="card-front" id="card-front">
+                                <p>Click to reveal answer</p>
+                            </div>
+                            <div class="card-back hidden" id="card-back">
+                                <p></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="study-controls">
+                        <button class="btn btn--primary" id="show-answer-btn">Show Answer</button>
+                        <div class="rating-buttons hidden" id="rating-buttons">
+                            <p>How well did you remember this?</p>
+                            <div class="rating-grid">
+                                <button class="rating-btn rating-1" data-rating="1">1 - Again</button>
+                                <button class="rating-btn rating-2" data-rating="2">2 - Hard</button>
+                                <button class="rating-btn rating-3" data-rating="3">3 - Good</button>
+                                <button class="rating-btn rating-4" data-rating="4">4 - Easy</button>
+                                <button class="rating-btn rating-5" data-rating="5">5 - Perfect</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Creation Modal -->
+                <div class="modal hidden" id="create-card-modal">
+                    <div class="modal-content glass-card">
+                        <div class="modal-header">
+                            <h3>Create New Flashcard</h3>
+                            <button class="modal-close" id="close-modal">&times;</button>
+                        </div>
+                        <form id="create-card-form">
+                            <div class="form-group">
+                                <label class="form-label">Front (Question/Prompt):</label>
+                                <textarea class="form-control" id="card-front-input" rows="3" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Back (Answer/Explanation):</label>
+                                <textarea class="form-control" id="card-back-input" rows="3" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Category:</label>
+                                <select class="form-control" id="card-category">
+                                    <option value="vocabulary">Vocabulary</option>
+                                    <option value="concept">Concept</option>
+                                    <option value="anatomy">Anatomy</option>
+                                    <option value="formula">Formula</option>
+                                    <option value="fact">Fact</option>
+                                    <option value="meta-learning">Meta-Learning</option>
+                                </select>
+                            </div>
+                            <div class="modal-actions">
+                                <button type="button" class="btn btn--secondary" id="cancel-create">Cancel</button>
+                                <button type="submit" class="btn btn--primary">Create Card</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Card List View -->
+                <div id="cards-list-view">
+                    <div class="cards-grid" id="flashcards-list">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Memory Palace Page -->
+        <main id="memory-palace-page" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h2>Memory Palace Builder</h2>
+                    <div class="page-actions">
+                        <button class="btn btn--secondary" id="create-palace-btn">+ Create Palace</button>
+                    </div>
+                </div>
+
+                <div class="palace-container" id="palace-container">
+                    <!-- Palace list and builder will be populated by JavaScript -->
+                </div>
+
+                <!-- Create Palace Modal -->
+                <div class="modal hidden" id="create-palace-modal">
+                    <div class="modal-content glass-card">
+                        <div class="modal-header">
+                            <h3>Create Memory Palace</h3>
+                            <button class="modal-close" id="close-palace-modal">&times;</button>
+                        </div>
+                        <form id="create-palace-form">
+                            <div class="form-group">
+                                <label class="form-label">Palace Name:</label>
+                                <input type="text" class="form-control" id="palace-name" required placeholder="e.g., My House, Office Building">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Description:</label>
+                                <textarea class="form-control" id="palace-description" rows="2" placeholder="Brief description of this location"></textarea>
+                            </div>
+                            <div class="modal-actions">
+                                <button type="button" class="btn btn--secondary" id="cancel-palace">Cancel</button>
+                                <button type="submit" class="btn btn--primary">Create Palace</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Speaking Lab Page -->
+        <main id="speaking-lab-page" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h2>Speaking Lab</h2>
+                    <p>Practice pronunciation and speaking skills</p>
+                </div>
+
+                <div class="speaking-controls">
+                    <div class="record-section glass-card">
+                        <button class="btn btn--primary record-btn" id="record-btn">
+                            🎤 Start Recording
+                        </button>
+                        <button class="btn btn--secondary" id="stop-btn" disabled>Stop</button>
+                        <div class="recording-status" id="recording-status"></div>
+                    </div>
+
+                    <div class="transcript-section glass-card">
+                        <h3>Transcript</h3>
+                        <div class="transcript-box" id="transcript"></div>
+                    </div>
+
+                    <div class="practice-section glass-card">
+                        <h3>Text-to-Speech Practice</h3>
+                        <textarea class="form-control" id="practice-text" rows="3" placeholder="Enter text to practice pronunciation..."></textarea>
+                        <div class="tts-controls">
+                            <button class="btn btn--secondary" id="speak-normal">🔊 Normal Speed</button>
+                            <button class="btn btn--secondary" id="speak-slow">🐌 Slow Speed</button>
+                        </div>
+                    </div>
+
+                    <div class="feedback-section glass-card">
+                        <h3>Speaking Feedback</h3>
+                        <div class="feedback-box" id="speaking-feedback">
+                            <p>Record yourself speaking to get feedback on your pronunciation and fluency.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Progress Page -->
+        <main id="progress-page" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h2>Learning Analytics</h2>
+                </div>
+
+                <div class="progress-overview">
+                    <div class="progress-cards">
+                        <div class="progress-card glass-card">
+                            <h3>📈 Retention Rate</h3>
+                            <div class="progress-value" id="retention-rate">85%</div>
+                            <p>Average success rate</p>
+                        </div>
+                        <div class="progress-card glass-card">
+                            <h3>🎯 Cards Mastered</h3>
+                            <div class="progress-value" id="mastered-cards">12</div>
+                            <p>Long-term retention achieved</p>
+                        </div>
+                        <div class="progress-card glass-card">
+                            <h3>⭐ Weekly Goal</h3>
+                            <div class="progress-value" id="weekly-progress">67%</div>
+                            <p>This week's completion</p>
+                        </div>
+                        <div class="progress-card glass-card">
+                            <h3>🚀 F.A.S.T. Score</h3>
+                            <div class="progress-value" id="fast-score">8.4</div>
+                            <p>Learning effectiveness</p>
+                        </div>
+                    </div>
+
+                    <div class="activity-log glass-card">
+                        <h3>Recent Activity</h3>
+                        <div class="activity-list" id="activity-log">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="learning-insights glass-card">
+                        <h3>💡 Learning Insights</h3>
+                        <div class="insights-list" id="insights-list">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Settings Page -->
+        <main id="settings-page" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h2>Settings</h2>
+                </div>
+
+                <div class="settings-sections">
+                    <section class="settings-section glass-card">
+                        <h3>🎯 Study Goals</h3>
+                        <div class="form-group">
+                            <label class="form-label">Daily Focus Goal (minutes):</label>
+                            <input type="number" class="form-control" id="daily-goal" min="5" max="480" value="60">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Default Session Length:</label>
+                            <select class="form-control" id="default-session">
+                                <option value="pomodoro">Pomodoro (25 min)</option>
+                                <option value="deep-work">Deep Work (45 min)</option>
+                                <option value="ultralearning">Ultralearning (15 min)</option>
+                                <option value="memory-palace">Memory Palace (20 min)</option>
+                            </select>
+                        </div>
+                    </section>
+
+                    <section class="settings-section glass-card">
+                        <h3>🔗 Todoist Integration</h3>
+                        <div class="form-group">
+                            <label class="form-label">API Token:</label>
+                            <input type="password" class="form-control" id="todoist-token" placeholder="Your Todoist API token">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">
+                                <input type="checkbox" id="auto-sync-todoist"> Auto-sync completed focus sessions
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <button class="btn btn--secondary" id="test-todoist">Test Connection</button>
+                        </div>
+                    </section>
+
+                    <section class="settings-section glass-card">
+                        <h3>🔔 Notifications</h3>
+                        <div class="form-group">
+                            <label class="form-label">
+                                <input type="checkbox" id="study-reminders"> Focus session reminders
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">
+                                <input type="checkbox" id="review-notifications"> SRS review notifications
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">
+                                <input type="checkbox" id="break-notifications"> Break time notifications
+                            </label>
+                        </div>
+                    </section>
+
+                    <section class="settings-section glass-card">
+                        <h3>💾 Data Management</h3>
+                        <div class="settings-actions">
+                            <button class="btn btn--secondary" id="export-data">Export All Data</button>
+                            <button class="btn btn--outline" id="reset-data">Reset All Data</button>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

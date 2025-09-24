@@ -1,0 +1,2164 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Productivity & Learning System</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <!-- Google API client moved to end of body -->
+    <style>
+      /* Hamburger menu animation */
+      .hamburger-menu {
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .hamburger-menu.active span:nth-child(1) {
+        transform: translateY(9px) rotate(45deg);
+      }
+      .hamburger-menu.active span:nth-child(2) {
+        opacity: 0;
+      }
+      .hamburger-menu.active span:nth-child(3) {
+        transform: translateY(-9px) rotate(-45deg);
+      }
+
+      .hamburger-menu span {
+        transition: transform 0.3s, opacity 0.3s;
+      }
+
+      /* Sidebar transition already present, but ensure smoothness */
+      .sidebar {
+        transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s;
+      }
+      .sidebar.active {
+        box-shadow: 8px 0 32px rgba(59, 130, 246, 0.18);
+      }
+
+      /* Overlay fade-in transition */
+      .overlay {
+        transition: opacity 0.3s;
+        opacity: 0;
+      }
+      .overlay.active {
+        opacity: 1;
+      }
+      /* Prevent calendar iframe blur on card hover */
+      #calendarCardContent iframe {
+        filter: none !important;
+        backdrop-filter: none !important;
+        pointer-events: auto !important;
+        transition: none !important;
+      }
+      .card:hover #calendarCardContent iframe {
+        filter: none !important;
+        backdrop-filter: none !important;
+      }
+      :root {
+        --primary: #60a5fa;
+        --secondary: #22d3ee;
+        --accent: #fbbf24;
+        --light: #23272f;
+        --dark: #e5e7eb;
+        --danger: #ef4444;
+        --success: #22d3ee;
+        --warning: #fbbf24;
+        --gray: #6b7280;
+        --english: #818cf8;
+        --coding: #a78bfa;
+        --health: #f472b6;
+        --vocal: #22d3ee;
+        --reading: #2dd4bf;
+        --care: #fb923c;
+        --other: #a3e635;
+        --sidebar-width: 300px;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #181a20 0%, #23272f 100%);
+        color: var(--dark);
+        line-height: 1.6;
+        min-height: 100vh;
+        padding: 20px;
+        transition: all 0.3s ease;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: rgba(36, 39, 48, 0.95);
+        border-radius: 18px;
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35);
+        padding: 32px 28px;
+        position: relative;
+        backdrop-filter: blur(8px);
+        border: 1.5px solid rgba(75, 85, 99, 0.25);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      /* Header Styles */
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #374151;
+      }
+
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .hamburger-menu {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 30px;
+        height: 21px;
+        cursor: pointer;
+      }
+
+      .hamburger-menu span {
+        height: 3px;
+        width: 100%;
+        background-color: var(--dark);
+        border-radius: 3px;
+        transition: all 0.3s ease;
+      }
+
+      h1 {
+        color: var(--dark);
+        font-size: 1.8rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .date-display {
+        font-size: 1rem;
+        color: var(--gray);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      /* Sidebar Styles */
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: -100%;
+        width: var(--sidebar-width);
+        height: 100%;
+        background: rgba(30, 32, 38, 0.98);
+        box-shadow: 8px 0 32px rgba(0, 0, 0, 0.25);
+        padding: 24px 20px;
+        overflow-y: auto;
+        z-index: 1000;
+        transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        backdrop-filter: blur(10px);
+        border-right: 1.5px solid #374151;
+      }
+
+      .sidebar.active {
+        left: 0;
+      }
+
+      .sidebar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      .close-sidebar {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: var(--gray);
+      }
+
+      .sidebar-nav {
+        list-style: none;
+      }
+
+      .sidebar-nav li {
+        margin-bottom: 10px;
+      }
+
+      .sidebar-nav a {
+        display: block;
+        padding: 12px 15px;
+        border-radius: 10px;
+        color: var(--dark);
+        text-decoration: none;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+      }
+
+      .sidebar-nav a:hover,
+      .sidebar-nav a.active {
+        background: linear-gradient(90deg, #374151 0%, #23272f 100%);
+        color: var(--primary);
+        box-shadow: 0 2px 8px rgba(59, 130, 246, 0.08);
+      }
+
+      .sidebar-nav i {
+        margin-right: 10px;
+        width: 20px;
+        text-align: center;
+      }
+
+      /* Overlay when sidebar is active */
+      .overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+        display: none;
+      }
+
+      .overlay.active {
+        display: block;
+      }
+
+      /* Dashboard Styles */
+      .dashboard {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 20px;
+        margin-bottom: 25px;
+      }
+
+      .card {
+        background: rgba(36, 39, 48, 0.98);
+        border-radius: 16px;
+        padding: 24px 20px;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.18);
+        transition: box-shadow 0.2s, transform 0.2s;
+      }
+      .card:hover {
+        box-shadow: 0 12px 36px 0 rgba(59, 130, 246, 0.18),
+          0 2px 8px 0 rgba(34, 211, 238, 0.1);
+        transform: translateY(-4px) scale(1.035);
+        border: 2.5px solid var(--primary);
+        background: linear-gradient(
+          120deg,
+          rgba(96, 165, 250, 0.1) 0%,
+          rgba(34, 211, 238, 0.1) 100%
+        );
+        transition: box-shadow 0.25s, transform 0.22s, border 0.22s,
+          background 0.22s;
+        filter: none !important;
+        backdrop-filter: none !important;
+      }
+
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      .progress-item {
+        text-align: center;
+        padding: 15px;
+      }
+
+      .progress-circle {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: conic-gradient(
+          var(--primary) 0% var(--p),
+          #e5e7eb var(--p) 100%
+        );
+        margin: 0 auto 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+      }
+
+      .progress-circle::before {
+        content: attr(data-progress) '%';
+        position: absolute;
+        width: 80px;
+        height: 80px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: var(--primary);
+        font-size: 1rem;
+      }
+
+      .progress-label {
+        font-weight: 600;
+        margin-top: 8px;
+        color: var(--dark);
+        font-size: 0.9rem;
+      }
+
+      .progress-stats {
+        margin-top: 5px;
+        color: var(--gray);
+        font-size: 0.85rem;
+      }
+
+      /* Task Form Styles */
+      .task-form {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr auto;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      input,
+      select,
+      button {
+        padding: 12px 14px;
+        border: 1.5px solid #374151;
+        border-radius: 10px;
+        font-size: 1rem;
+        outline: none;
+        background: #23272f;
+        color: var(--dark);
+        transition: border 0.2s, box-shadow 0.2s, background 0.2s;
+      }
+
+      input:focus,
+      select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.13);
+        background: #181a20;
+      }
+
+      button {
+        background: linear-gradient(
+          90deg,
+          var(--primary) 0%,
+          var(--secondary) 100%
+        );
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(59, 130, 246, 0.08);
+        transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+        white-space: nowrap;
+      }
+
+      button:hover,
+      button:focus {
+        background: linear-gradient(90deg, #2563eb 0%, #059669 100%);
+        box-shadow: 0 4px 16px rgba(59, 130, 246, 0.13);
+        transform: translateY(-1px) scale(1.01);
+      }
+
+      /* Task List Styles */
+      .task-list {
+        list-style: none;
+        max-height: 300px;
+        overflow-y: auto;
+        padding-right: 8px;
+      }
+
+      .task-list::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .task-list::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+      }
+
+      .task-list::-webkit-scrollbar-thumb {
+        background: var(--primary);
+        border-radius: 10px;
+      }
+
+      .task-item {
+        display: flex;
+        align-items: center;
+        padding: 14px 12px;
+        border-radius: 12px;
+        margin-bottom: 10px;
+        background: #23272f;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.13);
+        animation: fadeIn 0.4s;
+        transition: box-shadow 0.2s, transform 0.2s;
+      }
+
+      .task-item:hover {
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+        transform: translateY(-1px) scale(1.01);
+      }
+
+      .task-checkbox {
+        margin-right: 12px;
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+        accent-color: var(--success);
+      }
+
+      .task-content {
+        flex: 1;
+      }
+
+      .task-title {
+        font-weight: 500;
+        margin-bottom: 4px;
+        font-size: 1rem;
+      }
+
+      .task-meta {
+        display: flex;
+        gap: 12px;
+        font-size: 0.8rem;
+      }
+
+      .task-category {
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: white;
+      }
+
+      .category-english {
+        background-color: var(--english);
+      }
+      .category-coding {
+        background-color: var(--coding);
+      }
+      .category-health {
+        background-color: var(--health);
+      }
+      .category-vocal {
+        background-color: var(--vocal);
+      }
+      .category-reading {
+        background-color: var(--reading);
+      }
+      .category-care {
+        background-color: var(--care);
+      }
+      .category-other {
+        background-color: var(--other);
+      }
+
+      .task-priority {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .priority-high {
+        color: var(--danger);
+      }
+      .priority-medium {
+        color: var(--warning);
+      }
+      .priority-low {
+        color: var(--success);
+      }
+
+      .task-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .btn-action {
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-size: 0.8rem;
+      }
+
+      .btn-delete {
+        background: var(--danger);
+      }
+
+      /* Category Filters */
+      .category-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 15px;
+      }
+
+      .category-filter {
+        padding: 7px 16px;
+        border-radius: 18px;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: background 0.2s, color 0.2s, border 0.2s;
+        border: 1.5px solid #374151;
+        background: #23272f;
+        color: var(--dark);
+        font-weight: 500;
+      }
+
+      .category-filter.active {
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(59, 130, 246, 0.08);
+      }
+
+      .filter-english.active {
+        background-color: var(--english);
+        border-color: var(--english);
+      }
+      .filter-coding.active {
+        background-color: var(--coding);
+        border-color: var(--coding);
+      }
+      .filter-health.active {
+        background-color: var(--health);
+        border-color: var(--health);
+      }
+      .filter-vocal.active {
+        background-color: var(--vocal);
+        border-color: var(--vocal);
+      }
+      .filter-reading.active {
+        background-color: var(--reading);
+        border-color: var(--reading);
+      }
+      .filter-care.active {
+        background-color: var(--care);
+        border-color: var(--care);
+      }
+      .filter-other.active {
+        background-color: var(--other);
+        border-color: var(--other);
+      }
+
+      /* Section visibility logic */
+      .content-section {
+        display: none;
+        margin-top: 30px;
+      }
+
+      .content-section.active {
+        display: block;
+      }
+
+      .technique-card {
+        background: #23272f;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.13);
+      }
+
+      .technique-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+        gap: 12px;
+      }
+
+      .technique-icon {
+        font-size: 1.5rem;
+        color: var(--primary);
+      }
+
+      .technique-content {
+        line-height: 1.7;
+      }
+
+      .technique-content p {
+        margin-bottom: 15px;
+      }
+
+      /* Empty State */
+      .empty-state {
+        text-align: center;
+        padding: 30px 0;
+        color: var(--gray);
+      }
+
+      .empty-state i {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+        color: #374151;
+      }
+
+      /* Animations */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Responsive Design */
+      @media (max-width: 900px) {
+        .dashboard {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+
+        .task-form {
+          grid-template-columns: 1fr;
+        }
+
+        header {
+          flex-direction: column;
+          gap: 12px;
+          align-items: flex-start;
+        }
+
+        .sidebar {
+          width: 90%;
+          left: -100%;
+          border-radius: 0 18px 18px 0;
+        }
+        .sidebar.active {
+          left: 0;
+        }
+
+        .container {
+          padding: 16px 4px;
+          background: rgba(36, 39, 48, 0.98);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="overlay" id="overlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h2>Navigation</h2>
+        <button class="close-sidebar" id="closeSidebar">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li>
+          <a href="#dashboard" class="nav-link active" data-section="dashboard"
+            ><i class="fas fa-home"></i> Dashboard</a
+          >
+        </li>
+        <li>
+          <a href="#techniques" class="nav-link" data-section="techniques"
+            ><i class="fas fa-graduation-cap"></i> Learning Techniques</a
+          >
+        </li>
+        <li>
+          <a href="#progress" class="nav-link" data-section="progress"
+            ><i class="fas fa-chart-line"></i> Progress Analytics</a
+          >
+        </li>
+        <li>
+          <a
+            href="#notionDatabases"
+            class="nav-link"
+            data-section="notionDatabases"
+          >
+            <i class="fas fa-link"></i> Notion Databases
+          </a>
+        </li>
+        <li>
+          <a href="#settings" class="nav-link" data-section="settings">
+            <i class="fas fa-cog"></i> Settings
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <div class="container">
+      <header>
+        <div class="header-left">
+          <div class="hamburger-menu" id="hamburgerMenu">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <h1>Productivity System</h1>
+        </div>
+        <div class="date-display">
+          <i class="fas fa-calendar-alt"></i>
+          <span id="currentDate">Loading date...</span>
+        </div>
+      </header>
+
+      <main id="main-content">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="content-section active">
+          <div class="dashboard">
+            <!-- Foldable Upcoming Calendar Card (above Motivation) -->
+            <div class="card" style="margin: 32px 0">
+              <div
+                class="card-header"
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                "
+              >
+                <h2 style="display: flex; align-items: center">
+                  <i class="fas fa-calendar-alt"></i> Upcoming Calendar
+                </h2>
+                <label
+                  style="
+                    font-size: 0.95rem;
+                    cursor: pointer;
+                    user-select: none;
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                  "
+                >
+                  <input
+                    type="checkbox"
+                    id="toggleCalendarCard"
+                    style="margin-right: 6px; transform: scale(1.2)"
+                  />
+                  Show Calendar
+                </label>
+              </div>
+              <div
+                id="calendarCardContent"
+                style="display: none; justify-content: center"
+              >
+                <iframe
+                  src="https://indify.co/widgets/live/calendar/nJJFBInCbeY8BCt2f2bC"
+                  style="
+                    width: 100%;
+                    min-height: 500px;
+                    border: none;
+                    border-radius: 12px;
+                    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.08);
+                    background: #fff;
+                  "
+                  allowfullscreen
+                  loading="lazy"
+                ></iframe>
+              </div>
+            </div>
+            <!-- Overdue Reminder Banner -->
+            <div
+              id="overdueBanner"
+              class="card"
+              style="
+                display: none;
+                background: #ef4444;
+                color: #e2e2e2;
+                font-weight: bold;
+                text-align: center;
+              "
+            >
+              <span id="overdueText"></span>
+            </div>
+
+            <!-- Foldable Today's Progress Card -->
+            <div class="card">
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                "
+              >
+                <div
+                  style="
+                    font-weight: 600;
+                    font-size: 1.1rem;
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                  "
+                >
+                  <i class="fas fa-sun"></i> Today's Progress
+                </div>
+                <label
+                  style="font-size: 0.95rem; cursor: pointer; user-select: none"
+                >
+                  <input
+                    type="checkbox"
+                    id="toggleTodayProgress"
+                    style="margin-right: 6px"
+                  />
+                  Show
+                </label>
+              </div>
+              <div class="progress-item" id="todayProgressContent">
+                <div
+                  class="progress-circle"
+                  id="dailyProgress"
+                  data-progress="0"
+                  style="--p: 0%"
+                ></div>
+                <div class="progress-label">Today's Progress</div>
+                <div class="progress-stats">
+                  <span id="dailyCompleted">0</span> of
+                  <span id="dailyTotal">0</span> tasks
+                </div>
+              </div>
+            </div>
+
+            <!-- Foldable Weekly Progress Card -->
+            <div class="card">
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                "
+              >
+                <div
+                  style="
+                    font-weight: 600;
+                    font-size: 1.1rem;
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                  "
+                >
+                  <i class="fas fa-calendar-week"></i> Weekly Progress
+                </div>
+                <label
+                  style="font-size: 0.95rem; cursor: pointer; user-select: none"
+                >
+                  <input
+                    type="checkbox"
+                    id="toggleWeeklyProgress"
+                    style="margin-right: 6px"
+                  />
+                  Show
+                </label>
+              </div>
+              <div class="progress-item" id="weeklyProgressContent">
+                <div
+                  class="progress-circle"
+                  id="weeklyProgress"
+                  data-progress="0"
+                  style="--p: 0%"
+                ></div>
+                <div class="progress-label">Weekly Progress</div>
+                <div class="progress-stats">
+                  <span id="weeklyCompleted">0</span> of
+                  <span id="weeklyTotal">0</span> tasks
+                </div>
+              </div>
+            </div>
+
+            <!-- Foldable Monthly Progress Card -->
+            <div class="card">
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                "
+              >
+                <div
+                  style="
+                    font-weight: 600;
+                    font-size: 1.1rem;
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                  "
+                >
+                  <i class="fas fa-calendar-alt"></i> Monthly Progress
+                </div>
+                <label
+                  style="font-size: 0.95rem; cursor: pointer; user-select: none"
+                >
+                  <input
+                    type="checkbox"
+                    id="toggleMonthlyProgress"
+                    style="margin-right: 6px"
+                  />
+                  Show
+                </label>
+              </div>
+              <div class="progress-item" id="monthlyProgressContent">
+                <div
+                  class="progress-circle"
+                  id="monthlyProgress"
+                  data-progress="0"
+                  style="--p: 0%"
+                ></div>
+                <div class="progress-label">Monthly Progress</div>
+                <div class="progress-stats">
+                  <span id="monthlyCompleted">0</span> of
+                  <span id="monthlyTotal">0</span> tasks
+                </div>
+              </div>
+            </div>
+            <script>
+              // --- Dynamic Progress Ring Logic ---
+              // --- Foldable Calendar & Progress Cards Logic ---
+              document.addEventListener('DOMContentLoaded', function () {
+                // Calendar Card
+                var calendarToggle =
+                  document.getElementById('toggleCalendarCard');
+                var calendarContent = document.getElementById(
+                  'calendarCardContent',
+                );
+                if (calendarToggle && calendarContent) {
+                  calendarToggle.checked = false;
+                  calendarContent.style.display = 'none';
+                  calendarToggle.addEventListener('change', function () {
+                    calendarContent.style.display = calendarToggle.checked
+                      ? 'flex'
+                      : 'none';
+                  });
+                }
+
+                // Progress Cards: Today, Weekly, Monthly
+                var todayToggle = document.getElementById(
+                  'toggleTodayProgress',
+                );
+                var todayContent = document.getElementById(
+                  'todayProgressContent',
+                );
+                if (todayToggle && todayContent) {
+                  todayToggle.checked = false;
+                  todayContent.style.display = 'none';
+                  todayToggle.addEventListener('change', function () {
+                    todayContent.style.display = todayToggle.checked
+                      ? 'block'
+                      : 'none';
+                  });
+                }
+                var weekToggle = document.getElementById(
+                  'toggleWeeklyProgress',
+                );
+                var weekContent = document.getElementById(
+                  'weeklyProgressContent',
+                );
+                if (weekToggle && weekContent) {
+                  weekToggle.checked = false;
+                  weekContent.style.display = 'none';
+                  weekToggle.addEventListener('change', function () {
+                    weekContent.style.display = weekToggle.checked
+                      ? 'block'
+                      : 'none';
+                  });
+                }
+                var monthToggle = document.getElementById(
+                  'toggleMonthlyProgress',
+                );
+                var monthContent = document.getElementById(
+                  'monthlyProgressContent',
+                );
+                if (monthToggle && monthContent) {
+                  monthToggle.checked = false;
+                  monthContent.style.display = 'none';
+                  monthToggle.addEventListener('change', function () {
+                    monthContent.style.display = monthToggle.checked
+                      ? 'block'
+                      : 'none';
+                  });
+                }
+              });
+              function updateProgressRing() {
+                // Example: Assume tasks are stored in localStorage as 'tasks' (array of {completed: bool})
+                let tasks = [];
+                try {
+                  tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+                } catch (e) {
+                  tasks = [];
+                }
+                const total = tasks.length;
+                const completed = tasks.filter((t) => t.completed).length;
+                const percent =
+                  total > 0 ? Math.round((completed / total) * 100) : 0;
+
+                // SVG ring math
+                const circle = document.getElementById('progressArc');
+                const text = document.getElementById('progressPercentText');
+                const stats = document.getElementById('progressRingStats');
+                const radius = 70;
+                const circumference = 2 * Math.PI * radius;
+                const offset = circumference - (percent / 100) * circumference;
+                circle.style.strokeDasharray = `${circumference}`;
+                circle.style.strokeDashoffset = `${offset}`;
+                text.textContent = `${percent}%`;
+                stats.textContent = `Completed: ${completed} / ${total} tasks`;
+              }
+
+              // Call on load and whenever tasks change
+              document.addEventListener('DOMContentLoaded', updateProgressRing);
+              window.updateProgressRing = updateProgressRing;
+              // If you have code that adds/completes tasks, call window.updateProgressRing() after changes.
+              // Foldable progress cards logic
+              document.addEventListener('DOMContentLoaded', function () {
+                const todayToggle = document.getElementById(
+                  'toggleTodayProgress',
+                );
+                const todayContent = document.getElementById(
+                  'todayProgressContent',
+                );
+                if (todayToggle && todayContent) {
+                  todayToggle.addEventListener('change', function () {
+                    todayContent.style.display = todayToggle.checked
+                      ? 'block'
+                      : 'none';
+                  });
+                  todayContent.style.display = todayToggle.checked
+                    ? 'block'
+                    : 'none';
+                }
+                const weekToggle = document.getElementById(
+                  'toggleWeeklyProgress',
+                );
+                const weekContent = document.getElementById(
+                  'weeklyProgressContent',
+                );
+                if (weekToggle && weekContent) {
+                  weekToggle.addEventListener('change', function () {
+                    weekContent.style.display = weekToggle.checked
+                      ? 'block'
+                      : 'none';
+                  });
+                  weekContent.style.display = weekToggle.checked
+                    ? 'block'
+                    : 'none';
+                }
+                const monthToggle = document.getElementById(
+                  'toggleMonthlyProgress',
+                );
+                const monthContent = document.getElementById(
+                  'monthlyProgressContent',
+                );
+                if (monthToggle && monthContent) {
+                  monthToggle.addEventListener('change', function () {
+                    monthContent.style.display = monthToggle.checked
+                      ? 'block'
+                      : 'none';
+                  });
+                  monthContent.style.display = monthToggle.checked
+                    ? 'block'
+                    : 'none';
+                }
+              });
+            </script>
+
+            <div class="card">
+              <div class="card-header">
+                <h2><i class="fas fa-plus-circle"></i> Add New Task</h2>
+              </div>
+
+              <form class="task-form" id="taskForm">
+                <input
+                  type="text"
+                  id="taskTitle"
+                  placeholder="Task name"
+                  required
+                />
+                <select id="taskCategory">
+                  <option value="english">English Learning</option>
+                  <option value="coding">Coding</option>
+                  <option value="health">Health & Fitness</option>
+                  <option value="vocal">Vocal Practice</option>
+                  <option value="reading">Reading</option>
+                  <option value="care">Personal Care</option>
+                  <option value="other">Other</option>
+                </select>
+                <select id="taskPriority">
+                  <option value="low">Low Priority</option>
+                  <option value="medium" selected>Medium Priority</option>
+                  <option value="high">High Priority</option>
+                </select>
+                <button type="submit">Add</button>
+              </form>
+
+              <div class="card-header">
+                <div class="category-filters">
+                  <div class="category-filter active" data-category="all">
+                    All
+                  </div>
+                  <div
+                    class="category-filter filter-english"
+                    data-category="english"
+                  >
+                    English
+                  </div>
+                  <div
+                    class="category-filter filter-coding"
+                    data-category="coding"
+                  >
+                    Coding
+                  </div>
+                  <div
+                    class="category-filter filter-health"
+                    data-category="health"
+                  >
+                    Health & Fitness
+                  </div>
+                  <div
+                    class="category-filter filter-vocal"
+                    data-category="vocal"
+                  >
+                    Vocal Practice
+                  </div>
+                  <div
+                    class="category-filter filter-reading"
+                    data-category="reading"
+                  >
+                    Reading
+                  </div>
+                  <div class="category-filter filter-care" data-category="care">
+                    Personal Care
+                  </div>
+                  <div
+                    class="category-filter filter-other"
+                    data-category="other"
+                  >
+                    Other
+                  </div>
+                </div>
+              </div>
+
+              <ul class="task-list" id="taskList">
+                <div class="empty-state">
+                  <i class="fas fa-clipboard-list"></i>
+                  <p>No tasks for today</p>
+                  <p class="progress-stats">Add tasks using the form above</p>
+                </div>
+              </ul>
+            </div>
+            <!-- Motivation and streak card removed as requested -->
+          </div>
+        </section>
+
+        <!-- Notion Databases Section (now in main content) -->
+        <section id="notionDatabases" class="content-section">
+          <div class="card">
+            <div class="card-header">
+              <h2><i class="fas fa-link"></i> Notion Database</h2>
+            </div>
+            <form
+              id="notionDbForm"
+              style="
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+                max-width: 400px;
+                margin: 0 auto;
+              "
+            >
+              <div style="display: flex; flex-direction: column; gap: 6px">
+                <label for="notionDbName">Database Name</label>
+                <input
+                  type="text"
+                  id="notionDbName"
+                  placeholder="Enter database name"
+                  required
+                />
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 6px">
+                <label for="notionDbUrl">Database Link</label>
+                <input
+                  type="url"
+                  id="notionDbUrl"
+                  placeholder="https://www.notion.so/..."
+                  required
+                />
+              </div>
+              <button type="submit">Save</button>
+            </form>
+            <div id="notionDbTableContainer" style="margin-top: 32px"></div>
+          </div>
+        </section>
+
+        <!-- Learning Techniques Section -->
+        <section id="techniques" class="content-section">
+          <div class="card">
+            <div class="card-header">
+              <h2><i class="fas fa-graduation-cap"></i> Learning Techniques</h2>
+            </div>
+          </div>
+          <div class="card">
+            <div class="technique-card">
+              <div class="technique-header">
+                <i class="fas fa-brain technique-icon"></i>
+                <h3>Active Recall</h3>
+              </div>
+              <div class="technique-content">
+                <p>
+                  Instead of just reading, regularly test your memory: after
+                  finishing a section, close the book and try to write or say
+                  what you remember. This strengthens retrieval and retention.
+                </p>
+                <p>
+                  <strong>How to apply:</strong> After studying a topic, take 2
+                  minutes to write down everything you remember without looking
+                  at your materials.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="technique-card">
+              <div class="technique-header">
+                <i class="fas fa-history technique-icon"></i>
+                <h3>Spaced Repetition</h3>
+              </div>
+              <div class="technique-content">
+                <p>
+                  Review material at increasing intervals (e.g., after 1 day, 3
+                  days, 1 week, etc.). This combats the forgetting curve and
+                  makes memories more durable.
+                </p>
+                <p>
+                  <strong>How to apply:</strong> Schedule review sessions for
+                  material you've learned: first review after 1 day, then 3
+                  days, then 1 week, and so on.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="technique-card">
+              <div class="technique-header">
+                <i class="fas fa-image technique-icon"></i>
+                <h3>Visualization / Mental Imagery</h3>
+              </div>
+              <div class="technique-content">
+                <p>
+                  While reading, imagine vivid scenes, diagrams, or situations
+                  related to the text. Building mental images helps anchor
+                  abstract ideas.
+                </p>
+                <p>
+                  <strong>How to apply:</strong> When learning new concepts,
+                  create mental pictures or even draw simple diagrams to
+                  represent the information.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="technique-card">
+              <div class="technique-header">
+                <i class="fas fa-project-diagram technique-icon"></i>
+                <h3>Mind Mapping</h3>
+              </div>
+              <div class="technique-content">
+                <p>
+                  After or during reading, build visual maps of key ideas:
+                  central theme → branches → sub‐branches. Using colors,
+                  symbols, spatial layout helps seeing relations, which aids
+                  memory and comprehension.
+                </p>
+                <p>
+                  <strong>How to apply:</strong> Create a mind map for complex
+                  topics, using a central idea and branching out to related
+                  concepts.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="technique-card">
+              <div class="technique-header">
+                <i class="fas fa-landmark technique-icon"></i>
+                <h3>Memory Palace (Method of Loci)</h3>
+              </div>
+              <div class="technique-content">
+                <p>
+                  Link information to specific "locations" in a well‐known place
+                  in your mind (your home, school, etc.). When you "walk
+                  through" that place mentally, each location cues a memory.
+                  Especially good for ordered or structured info.
+                </p>
+                <p>
+                  <strong>How to apply:</strong> Choose a familiar location and
+                  associate specific pieces of information with different spots
+                  in that location.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="technique-card">
+              <div class="technique-header">
+                <i class="fas fa-hourglass-half technique-icon"></i>
+                <h3>Focused Intervals with Breaks (Pomodoro Technique)</h3>
+              </div>
+              <div class="technique-content">
+                <p>
+                  Study or read in concentrated bursts (say 25 minutes), then
+                  take breaks. Helps maintain high quality focus and prevents
+                  fatigue. Over time you can extend or adjust interval lengths.
+                </p>
+                <p>
+                  <strong>How to apply:</strong> Set a timer for 25 minutes of
+                  focused work, then take a 5-minute break. After four cycles,
+                  take a longer break.
+                </p>
+                <div style="margin-top: 18px">
+                  <label style="font-weight: 600">Pomodoro Timer:</label>
+                  <label style="margin-left: 12px">
+                    <input type="checkbox" id="togglePomodoroEmbed" /> Show
+                    Pomodoro Timer
+                  </label>
+                  <div id="pomodoroEmbedContainer" style="display: none">
+                    <iframe
+                      id="pomodoroEmbed"
+                      src="https://studywithme.io/aesthetic-pomodoro-timer/"
+                      style="
+                        width: 100%;
+                        height: 350px;
+                        border: none;
+                        margin-top: 10px;
+                      "
+                    ></iframe>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="technique-card">
+              <div class="technique-header">
+                <i class="fas fa-chalkboard-teacher technique-icon"></i>
+                <h3>Feynman Technique</h3>
+              </div>
+              <div class="technique-content">
+                <p>
+                  After reading, try to explain the content in your own words as
+                  if teaching someone not familiar with it. This reveals gaps in
+                  understanding and strengthens memory.
+                </p>
+                <p>
+                  <strong>How to apply:</strong> Teach what you've learned to an
+                  imaginary student or write an explanation as if for someone
+                  who knows nothing about the topic.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="technique-card">
+              <div class="technique-header">
+                <i class="fas fa-random technique-icon"></i>
+                <h3>Interleaving Practice</h3>
+              </div>
+              <div class="technique-content">
+                <p>
+                  Instead of studying or reading only one topic in a block,
+                  alternate among different subjects or skills. This makes your
+                  brain more flexible, improves discrimination among ideas, and
+                  often improves retention.
+                </p>
+                <p>
+                  <strong>How to apply:</strong> Mix different subjects or types
+                  of problems during a study session rather than focusing on
+                  just one.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Other sections can be added here -->
+        <section id="progress" class="content-section">
+          <div class="card">
+            <div class="card-header">
+              <h2><i class="fas fa-chart-line"></i> Progress Analytics</h2>
+            </div>
+            <div
+              id="basicAnalytics"
+              style="padding: 24px 0; text-align: center"
+            >
+              <div
+                style="
+                  font-size: 1.2rem;
+                  margin-bottom: 18px;
+                  color: #60a5fa;
+                  font-weight: 600;
+                "
+              >
+                Your Productivity Summary
+              </div>
+              <div
+                id="analyticsStats"
+                style="
+                  display: flex;
+                  flex-wrap: wrap;
+                  justify-content: center;
+                  gap: 32px;
+                  margin-bottom: 12px;
+                "
+              ></div>
+              <div
+                id="analyticsEmptyState"
+                class="empty-state"
+                style="display: none"
+              >
+                <i class="fas fa-chart-bar"></i>
+                <p>No analytics data yet</p>
+                <p class="progress-stats">
+                  Complete some tasks to see analytics
+                </p>
+              </div>
+              <!-- Widgetly Progress Rings Widget Embed -->
+              <!-- Upcoming Calendar Card -->
+              <div
+                id="dynamicProgressRingContainer"
+                style="
+                  margin: 32px 0;
+                  display: flex;
+                  justify-content: center;
+                  align-items: center;
+                "
+              >
+                <svg
+                  id="dynamicProgressRing"
+                  width="160"
+                  height="160"
+                  viewBox="0 0 160 160"
+                >
+                  <circle
+                    cx="80"
+                    cy="80"
+                    r="70"
+                    stroke="#374151"
+                    stroke-width="16"
+                    fill="none"
+                  />
+                  <circle
+                    id="progressArc"
+                    cx="80"
+                    cy="80"
+                    r="70"
+                    stroke="#60a5fa"
+                    stroke-width="16"
+                    fill="none"
+                    stroke-linecap="round"
+                    stroke-dasharray="439.82"
+                    stroke-dashoffset="439.82"
+                  />
+                  <text
+                    id="progressPercentText"
+                    x="50%"
+                    y="50%"
+                    text-anchor="middle"
+                    dy=".3em"
+                    font-size="2.2em"
+                    fill="#60a5fa"
+                    font-weight="bold"
+                  >
+                    0%
+                  </text>
+                </svg>
+                <div
+                  style="margin-left: 32px; text-align: left; color: #e5e7eb"
+                >
+                  <div
+                    style="
+                      font-size: 1.3em;
+                      font-weight: 600;
+                      margin-bottom: 8px;
+                    "
+                  >
+                    Overall Completion
+                  </div>
+                  <div id="progressRingStats" style="font-size: 1.1em"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <script>
+          // Basic Analytics for Progress Section
+          function renderBasicAnalytics() {
+            const statsDiv = document.getElementById('analyticsStats');
+            const emptyState = document.getElementById('analyticsEmptyState');
+            let allTasks = [];
+            try {
+              allTasks = JSON.parse(localStorage.getItem('tasks')) || [];
+            } catch {
+              allTasks = [];
+            }
+            if (!statsDiv) return;
+            if (allTasks.length === 0) {
+              statsDiv.innerHTML = '';
+              if (emptyState) emptyState.style.display = 'block';
+              return;
+            } else {
+              if (emptyState) emptyState.style.display = 'none';
+            }
+            const completed = allTasks.filter((t) => t.completed).length;
+            const completionRate =
+              allTasks.length > 0
+                ? Math.round((completed / allTasks.length) * 100)
+                : 0;
+            statsDiv.innerHTML = `
+          <div style="min-width:160px; background:#23272f; border-radius:12px; padding:18px 0; box-shadow:0 2px 8px rgba(59,130,246,0.08);">
+            <div style="font-size:2rem; color:#22d3ee; font-weight:700;">${allTasks.length}</div>
+            <div style="color:#a3e635; font-size:1rem; margin-top:6px;">Total Tasks</div>
+          </div>
+          <div style="min-width:160px; background:#23272f; border-radius:12px; padding:18px 0; box-shadow:0 2px 8px rgba(59,130,246,0.08);">
+            <div style="font-size:2rem; color:#60a5fa; font-weight:700;">${completed}</div>
+            <div style="color:#818cf8; font-size:1rem; margin-top:6px;">Completed Tasks</div>
+          </div>
+          <div style="min-width:160px; background:#23272f; border-radius:12px; padding:18px 0; box-shadow:0 2px 8px rgba(59,130,246,0.08);">
+            <div style="font-size:2rem; color:#fbbf24; font-weight:700;">${completionRate}%</div>
+            <div style="color:#fbbf24; font-size:1rem; margin-top:6px;">Completion Rate</div>
+          </div>
+        `;
+          }
+
+          document.addEventListener('DOMContentLoaded', function () {
+            // Render basic analytics when Progress Analytics section is shown
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach((link) => {
+              link.addEventListener('click', function () {
+                if (link.getAttribute('data-section') === 'progress') {
+                  setTimeout(renderBasicAnalytics, 200);
+                }
+              });
+            });
+            // Also render on load if progress section is active
+            if (
+              document.getElementById('progress').classList.contains('active')
+            ) {
+              renderBasicAnalytics();
+            }
+          });
+        </script>
+
+        <section id="settings" class="content-section">
+          <div class="card">
+            <div class="card-header">
+              <h2><i class="fas fa-cog"></i> Settings</h2>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      // --- Google Sheets API Integration ---
+      const CLIENT_ID =
+        '839260627767-h3v13jbjtkqlhamk6a3uthr73i7uu429.apps.googleusercontent.com';
+      const API_KEY = 'AIzaSyDNE4B9CCD6C5t1HDXQSY0WaAOop78G7CI';
+      const SHEET_ID = '1j2DBOhSLP1sMXmh01MJZaVTpUE74i4zOPlM6HvC5jdU';
+      const DISCOVERY_DOCS = [
+        'https://sheets.googleapis.com/$discovery/rest?version=v4',
+      ];
+      const SCOPES = 'https://www.googleapis.com/auth/spreadsheets';
+
+      let tasks = [];
+      let lastVisit = localStorage.getItem('lastVisit');
+      let streak = parseInt(localStorage.getItem('streak')) || 0;
+      let currentFilter = 'all';
+      const now = new Date();
+      const currentDate = now.toLocaleDateString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      });
+
+      // DOM Elements
+      const currentDateElement = document.getElementById('currentDate');
+      const taskForm = document.getElementById('taskForm');
+      const taskList = document.getElementById('taskList');
+      const hamburgerMenu = document.getElementById('hamburgerMenu');
+      const sidebar = document.getElementById('sidebar');
+      const closeSidebar = document.getElementById('closeSidebar');
+      const overlay = document.getElementById('overlay');
+      const navLinks = document.querySelectorAll('.nav-link');
+      const contentSections = document.querySelectorAll('.content-section');
+      const dailyProgress = document.getElementById('dailyProgress');
+      const weeklyProgress = document.getElementById('weeklyProgress');
+      const monthlyProgress = document.getElementById('monthlyProgress');
+
+      // Motivational quotes
+      const quotes = [
+        {
+          text: 'Productivity is never an accident. It is always the result of a commitment to excellence, intelligent planning, and focused effort.',
+          author: 'Paul J. Meyer',
+        },
+        {
+          text: 'The secret of getting ahead is getting started.',
+          author: 'Mark Twain',
+        },
+        {
+          text: "You don't have to be great to start, but you have to start to be great.",
+          author: 'Zig Ziglar',
+        },
+        {
+          text: "Your time is limited, so don't waste it living someone else's life.",
+          author: 'Steve Jobs',
+        },
+        {
+          text: 'The future depends on what you do today.',
+          author: 'Mahatma Gandhi',
+        },
+        {
+          text: 'The only way to do great work is to love what you do.',
+          author: 'Steve Jobs',
+        },
+        {
+          text: "Don't count the days, make the days count.",
+          author: 'Muhammad Ali',
+        },
+      ];
+
+      // Google API load and auth
+      function handleClientLoad() {
+        gapi.load('client:auth2', initClient);
+      }
+
+      function initClient() {
+        gapi.client
+          .init({
+            apiKey: API_KEY,
+            clientId: CLIENT_ID,
+            discoveryDocs: DISCOVERY_DOCS,
+            scope: SCOPES,
+          })
+          .then(() => {
+            gapi.auth2.getAuthInstance().isSignedIn.listen(updateSigninStatus);
+            updateSigninStatus(gapi.auth2.getAuthInstance().isSignedIn.get());
+          });
+      }
+
+      function updateSigninStatus(isSignedIn) {
+        if (isSignedIn) {
+          // Only initialize the app after Google API client is ready and signed in
+          initApp();
+          loadTasksFromSheet();
+        } else {
+          gapi.auth2.getAuthInstance().signIn();
+        }
+      }
+
+      // Read tasks from Google Sheet
+      function loadTasksFromSheet() {
+        gapi.client.sheets.spreadsheets.values
+          .get({
+            spreadsheetId: SHEET_ID,
+            range: 'Notion!A2:F', // A: id, B: title, C: category, D: priority, E: completed, F: date
+          })
+          .then((response) => {
+            const rows = response.result.values || [];
+            tasks = rows.map((row) => ({
+              id: Number(row[0]),
+              title: row[1],
+              category: row[2],
+              priority: row[3],
+              completed: row[4] === 'true',
+              date: row[5],
+            }));
+            renderTasks();
+            updateProgress();
+          })
+          .catch((error) => {
+            alert('Error loading tasks from Google Sheet: ' + error.message);
+            console.error(error);
+          });
+      }
+
+      // Add new task to Google Sheet
+      function addTaskToSheet(task) {
+        gapi.client.sheets.spreadsheets.values
+          .append({
+            spreadsheetId: SHEET_ID,
+            range: 'Notion!A:F',
+            valueInputOption: 'RAW',
+            insertDataOption: 'INSERT_ROWS',
+            resource: {
+              values: [
+                [
+                  task.id,
+                  task.title,
+                  task.category,
+                  task.priority,
+                  task.completed,
+                  task.date,
+                ],
+              ],
+            },
+          })
+          .then(() => {
+            loadTasksFromSheet();
+          })
+          .catch((error) => {
+            alert('Error adding task to Google Sheet: ' + error.message);
+            console.error(error);
+          });
+      }
+
+      // Update task completion in Google Sheet (simple: rewrite all)
+      function saveAllTasksToSheet() {
+        // Overwrite all rows (except header)
+        const values = tasks.map((task) => [
+          task.id,
+          task.title,
+          task.category,
+          task.priority,
+          task.completed,
+          task.date,
+        ]);
+        gapi.client.sheets.spreadsheets.values
+          .update({
+            spreadsheetId: SHEET_ID,
+            range: 'Notion!A2:F',
+            valueInputOption: 'RAW',
+            resource: { values },
+          })
+          .then(() => {
+            loadTasksFromSheet();
+          })
+          .catch((error) => {
+            alert('Error saving tasks to Google Sheet: ' + error.message);
+            console.error(error);
+          });
+      }
+
+      // Delete task (rewrite all except deleted)
+      function deleteTaskFromSheet(id) {
+        tasks = tasks.filter((task) => task.id !== id);
+        saveAllTasksToSheet();
+      }
+
+      // --- App logic (unchanged except for storage) ---
+
+      // Initialize the app
+      function initApp() {
+        currentDateElement.textContent = currentDate;
+
+        // Check if this is a new day for streak calculation
+        checkStreak();
+
+        // Display random quote
+        showRandomQuote();
+
+        // Set up category filters
+        setupCategoryFilters();
+
+        // Render tasks
+        renderTasks();
+
+        // Update progress
+        updateProgress();
+
+        // Set up event listeners
+        taskForm.addEventListener('submit', addTask);
+
+        // Set up navigation
+        setupNavigation();
+      }
+
+      // Set up navigation
+      function setupNavigation() {
+        // Hamburger menu click with animation
+        hamburgerMenu.addEventListener('click', () => {
+          sidebar.classList.add('active');
+          overlay.classList.add('active');
+          hamburgerMenu.classList.add('active');
+          document.body.style.overflow = 'hidden';
+        });
+
+        // Close sidebar (× button)
+        if (closeSidebar) {
+          closeSidebar.addEventListener('click', () => {
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+            hamburgerMenu.classList.remove('active');
+            document.body.style.overflow = '';
+          });
+        }
+        // Close sidebar (overlay click)
+        if (overlay) {
+          overlay.addEventListener('click', () => {
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+            hamburgerMenu.classList.remove('active');
+            document.body.style.overflow = '';
+          });
+        }
+
+        // Navigation links
+        navLinks.forEach((link) => {
+          link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const sectionId = link.getAttribute('data-section');
+
+            // Update active link
+            navLinks.forEach((navLink) => navLink.classList.remove('active'));
+            link.classList.add('active');
+
+            // Show only the selected section
+            contentSections.forEach((section) => {
+              if (section.id === sectionId) {
+                section.classList.add('active');
+              } else {
+                section.classList.remove('active');
+              }
+            });
+
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+            hamburgerMenu.classList.remove('active');
+            document.body.style.overflow = '';
+          });
+        });
+
+        // Auto-close hamburger menu when clicking anywhere on main content (mobile only)
+        const mainContent = document.getElementById('main-content');
+        if (mainContent) {
+          mainContent.addEventListener('click', (e) => {
+            // Only auto-close if sidebar is open and on mobile/tablet
+            if (
+              window.innerWidth <= 768 &&
+              sidebar.classList.contains('active') &&
+              !sidebar.contains(e.target)
+            ) {
+              sidebar.classList.remove('active');
+              overlay.classList.remove('active');
+              hamburgerMenu.classList.remove('active');
+              document.body.style.overflow = '';
+            }
+          });
+        }
+      }
+
+      function closeNavigation() {
+        sidebar.classList.remove('active');
+        overlay.classList.remove('active');
+      }
+
+      // Check and update streak
+      function checkStreak() {
+        const today = now.toDateString();
+
+        if (lastVisit) {
+          const lastVisitDate = new Date(lastVisit);
+          const yesterday = new Date(now);
+          yesterday.setDate(yesterday.getDate() - 1);
+
+          if (lastVisitDate.toDateString() === yesterday.toDateString()) {
+            // Consecutive day
+            streak++;
+          } else if (lastVisitDate.toDateString() !== today) {
+            // Broken streak
+            streak = 1;
+          }
+        } else {
+          // First visit
+          streak = 1;
+        }
+
+        localStorage.setItem('lastVisit', now);
+        localStorage.setItem('streak', streak);
+        // streakCounter removed
+      }
+
+      // Show random quote
+      function showRandomQuote() {
+        const randomIndex = Math.floor(Math.random() * quotes.length);
+        // dailyQuote and quoteAuthor removed
+      }
+
+      // Set up category filters
+      function setupCategoryFilters() {
+        const filters = document.querySelectorAll('.category-filter');
+        filters.forEach((filter) => {
+          filter.addEventListener('click', () => {
+            // Remove active class from all filters
+            filters.forEach((f) => f.classList.remove('active'));
+
+            // Add active class to clicked filter
+            filter.classList.add('active');
+
+            // Update current filter
+            currentFilter = filter.getAttribute('data-category');
+
+            // Re-render tasks
+            renderTasks();
+          });
+        });
+      }
+
+      // Add new task
+      function addTask(e) {
+        e.preventDefault();
+        console.log('Add button clicked, addTask handler fired');
+        const titleInput = document.getElementById('taskTitle');
+        const categorySelect = document.getElementById('taskCategory');
+        const prioritySelect = document.getElementById('taskPriority');
+        const newTask = {
+          id: Date.now(),
+          title: titleInput.value,
+          category: categorySelect.value,
+          priority: prioritySelect.value,
+          completed: false,
+          date: now.toISOString(),
+        };
+        tasks.push(newTask);
+        addTaskToSheet(newTask);
+        // Reset form
+        titleInput.value = '';
+        categorySelect.value = 'english';
+        prioritySelect.value = 'medium';
+      }
+
+      // Toggle task completion
+      function toggleTask(id) {
+        tasks = tasks.map((task) => {
+          if (task.id === id) {
+            return { ...task, completed: !task.completed };
+          }
+          return task;
+        });
+        saveAllTasksToSheet();
+        renderTasks();
+        updateProgress();
+      }
+
+      // Delete task
+      function deleteTask(id) {
+        deleteTaskFromSheet(id);
+        renderTasks();
+        updateProgress();
+      }
+
+      // Save tasks to localStorage (no longer used)
+      // function saveTasks() {
+      //   localStorage.setItem('tasks', JSON.stringify(tasks));
+      // }
+
+      // Render tasks based on current filter
+      function renderTasks() {
+        // Filter today's tasks
+        const todayTasks = tasks.filter((task) => {
+          const taskDate = new Date(task.date);
+          const isToday = taskDate.toDateString() === now.toDateString();
+
+          if (currentFilter === 'all') {
+            return isToday;
+          } else {
+            return isToday && task.category === currentFilter;
+          }
+        });
+
+        // Overdue tasks (not completed, date < today)
+        const overdueTasks = tasks.filter((task) => {
+          const taskDate = new Date(task.date);
+          return !task.completed && taskDate < now;
+        });
+        const overdueBanner = document.getElementById('overdueBanner');
+        const overdueText = document.getElementById('overdueText');
+        if (overdueBanner && overdueTasks.length > 0) {
+          overdueBanner.style.display = 'block';
+          overdueText.textContent = `You have ${
+            overdueTasks.length
+          } overdue task${overdueTasks.length > 1 ? 's' : ''}!`;
+        } else if (overdueBanner) {
+          overdueBanner.style.display = 'none';
+        }
+
+        taskList.innerHTML = '';
+
+        if (todayTasks.length === 0) {
+          taskList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard-list"></i>
+                        <p>No tasks for today</p>
+                        <p class="progress-stats">Add tasks using the form above</p>
+                    </div>
+                `;
+          return;
+        }
+
+        todayTasks.forEach((task) => {
+          const li = document.createElement('li');
+          li.className = 'task-item';
+
+          li.innerHTML = `
+                    <input type="checkbox" class="task-checkbox" ${
+                      task.completed ? 'checked' : ''
+                    }>
+                    <div class="task-content ${
+                      task.completed ? 'completed' : ''
+                    }">
+                        <div class="task-title">${task.title}</div>
+                        <div class="task-meta">
+                            <span class="task-category category-${
+                              task.category
+                            }">${task.category}</span>
+                            <span class="task-priority priority-${
+                              task.priority
+                            }">
+                                <i class="fas fa-${
+                                  task.priority === 'high'
+                                    ? 'arrow-up'
+                                    : task.priority === 'medium'
+                                    ? 'minus'
+                                    : 'arrow-down'
+                                }"></i>
+                                ${task.priority}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="task-actions">
+                        <button class="btn-action btn-delete"><i class="fas fa-trash"></i></button>
+                    </div>
+                `;
+
+          // Add event listeners
+          const checkbox = li.querySelector('.task-checkbox');
+          checkbox.addEventListener('change', () => toggleTask(task.id));
+
+          const deleteBtn = li.querySelector('.btn-delete');
+          deleteBtn.addEventListener('click', () => deleteTask(task.id));
+
+          taskList.appendChild(li);
+        });
+      }
+
+      // Update progress circles
+      function updateProgress() {
+        // Today's date for filtering
+        const today = now.toDateString();
+
+        // Get start of week (Monday)
+        const startOfWeek = new Date(now);
+        startOfWeek.setDate(
+          now.getDate() - now.getDay() + (now.getDay() === 0 ? -6 : 1),
+        );
+        startOfWeek.setHours(0, 0, 0, 0);
+
+        // Get start of month
+        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+        // Filter tasks
+        const dailyTasks = tasks.filter((task) => {
+          const taskDate = new Date(task.date);
+          return taskDate.toDateString() === today;
+        });
+
+        const weeklyTasks = tasks.filter((task) => {
+          const taskDate = new Date(task.date);
+          return taskDate >= startOfWeek && taskDate <= now;
+        });
+
+        const monthlyTasks = tasks.filter((task) => {
+          const taskDate = new Date(task.date);
+          return taskDate >= startOfMonth && taskDate <= now;
+        });
+
+        // Calculate completed counts
+        const dailyCompleted = dailyTasks.filter(
+          (task) => task.completed,
+        ).length;
+        const weeklyCompleted = weeklyTasks.filter(
+          (task) => task.completed,
+        ).length;
+        const monthlyCompleted = monthlyTasks.filter(
+          (task) => task.completed,
+        ).length;
+
+        // Calculate percentages
+        const dailyPercent =
+          dailyTasks.length > 0
+            ? Math.round((dailyCompleted / dailyTasks.length) * 100)
+            : 0;
+        const weeklyPercent =
+          weeklyTasks.length > 0
+            ? Math.round((weeklyCompleted / weeklyTasks.length) * 100)
+            : 0;
+        const monthlyPercent =
+          monthlyTasks.length > 0
+            ? Math.round((monthlyCompleted / monthlyTasks.length) * 100)
+            : 0;
+
+        // Update DOM
+        document.getElementById('dailyCompleted').textContent = dailyCompleted;
+        document.getElementById('dailyTotal').textContent = dailyTasks.length;
+
+        document.getElementById('weeklyCompleted').textContent =
+          weeklyCompleted;
+        document.getElementById('weeklyTotal').textContent = weeklyTasks.length;
+
+        document.getElementById('monthlyCompleted').textContent =
+          monthlyCompleted;
+        document.getElementById('monthlyTotal').textContent =
+          monthlyTasks.length;
+
+        // Update progress circles
+        dailyProgress.style.setProperty('--p', `${dailyPercent}%`);
+        dailyProgress.setAttribute('data-progress', dailyPercent);
+
+        weeklyProgress.style.setProperty('--p', `${weeklyPercent}%`);
+        weeklyProgress.setAttribute('data-progress', weeklyPercent);
+
+        monthlyProgress.style.setProperty('--p', `${monthlyPercent}%`);
+        monthlyProgress.setAttribute('data-progress', monthlyPercent);
+      }
+
+      // Initialize the app only after Google API client is ready (see updateSigninStatus)
+      document.addEventListener('DOMContentLoaded', function () {
+        // Notion Database form logic (multiple entries, tabular display)
+        const notionDbForm = document.getElementById('notionDbForm');
+        const notionDbName = document.getElementById('notionDbName');
+        const notionDbUrl = document.getElementById('notionDbUrl');
+        const notionDbTableContainer = document.getElementById(
+          'notionDbTableContainer',
+        );
+        // ...existing code for Notion DB...
+        // Pomodoro embed toggle logic
+        const pomoToggle = document.getElementById('togglePomodoroEmbed');
+        const pomoEmbedContainer = document.getElementById(
+          'pomodoroEmbedContainer',
+        );
+        if (pomoToggle && pomoEmbedContainer) {
+          pomoToggle.addEventListener('change', function () {
+            pomoEmbedContainer.style.display = pomoToggle.checked
+              ? 'block'
+              : 'none';
+          });
+        }
+        // Google API client is now loaded via script onload
+        // App initialization is now handled after Google API client is ready
+      });
+    </script>
+    <!-- Google API client: must be after handleClientLoad is defined -->
+    <script
+      src="https://apis.google.com/js/api.js"
+      onload="handleClientLoad()"
+    ></script>
+  </body>
+</html>

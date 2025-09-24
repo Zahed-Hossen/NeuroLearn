@@ -1,0 +1,100 @@
+Name,Properties,Content
+"Grammar Practice Template","Section: Morning Foundation
+Tags: @english, @grammar
+Priority: P1
+Duration: 30
+Resource: [Link to your Grammar Resource]","/synced block (Master Task Skeleton)
+
+## 📖 Grammar Focus
+**Today's Topic:** [e.g., Present Perfect vs Past Simple]
+
+**Study Method:**
+- ☐ Read explanation (10 min)
+- ☐ Complete exercises (15 min)
+- ☐ Record example sentences (5 min)
+
+**Examples & Notes:
+| Correct | Incorrect | Rule |
+|---------|-----------|------|
+| I have lived here for 5 years. | I lived here for 5 years. (if you still do) | Use Present Perfect for actions that started in the past and continue to the present. |
+| I saw that movie last year. | I have seen that movie last year. | Use Past Simple for finished actions with a specific time in the past. |
+
+**Error Log:**
+- Common mistakes: [Note down any repeated errors here]
+- Correction: [Write the correct version here]"
+"Vocabulary Builder Template","Section: Morning Foundation
+Tags: @english, @vocab
+Priority: P1
+Duration: 25
+Resource: [Link to your Vocabulary Resource]","/synced block (Master Task Skeleton)
+
+## 🧠 Vocabulary Builder
+**Today's Category:** [e.g., Business Phrasal Verbs]
+
+**Study Method (5-5-5-5):**
+- ☐ Learn 5 new words (5 min)
+- ☐ Write 5 example sentences (5 min)
+- ☐ Draw 5 quick visual associations (5 min)
+- ☐ Review previous 5 words (5 min)
+
+**New Words:
+| Word | Definition | My Sentence |
+|------|------------|-------------|
+|      |            |             |
+|      |            |             |
+
+**Spaced Repetition Check:
+- ☐ Day 1 Review
+- ☐ Day 3 Review
+- ☐ Week 1 Review"
+"React Coding Challenge","Section: Deep Work
+Tags: @development, @react
+Priority: P0
+Duration: 90
+Resource: [Link to Course/Docs]","/synced block (Master Task Skeleton)
+
+## 💻 Coding Challenge
+**Goal:** [e.g., Build a responsive navbar with a hamburger menu]
+
+**Implementation Plan:**
+- ☐ Pseudocode / Plan components (15 min)
+- ☐ Build basic structure (JSX) (20 min)
+- ☐ Add styles (CSS/SASS) (30 min)
+- ☐ Add interactivity (useState/useEffect) (25 min)
+
+**Stuck? Check:**
+- [MDN Web Docs](https://developer.mozilla.org/)
+- [React Beta Docs](https://react.dev/)
+- Previous project code
+
+**Code Review Notes:
+- What worked well?
+- What could be refactored?"
+"Evening Self-Care Check-in","Section: Evening Wind Down
+Tags: @self-care, @reflection
+Priority: P2
+Duration: 15
+Resource: N/A","/synced block (Master Task Skeleton)
+
+## 🌙 Evening Reflection
+**Gratitude Log:**
+1.
+2.
+3.
+
+**Energy & Mood Check (1-10):
+- Mental:
+- Physical:
+- Emotional:
+
+**What went well today?**
+-
+
+**One thing to improve tomorrow:**
+-
+
+**Tonight's Relaxation:**
+- ☐ Read
+- ☐ Meditate
+- ☐ Light stretching
+- ☐ No screens 1hr before bed"

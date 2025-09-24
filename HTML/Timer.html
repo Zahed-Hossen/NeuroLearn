@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flexible Glassmorphism Timer</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      /* Color Psychology for Focus & Productivity */
+      --focus-blue: #4f46e5;       /* Trust, concentration */
+      --energy-orange: #f59e0b;    /* Energy, motivation */
+      --success-green: #10b981;    /* Achievement, progress */
+      --calm-cyan: #06b6d4;        /* Calm, clarity */
+      --creative-purple: #8b5cf6;  /* Creativity, inspiration */
+      --alert-red: #ef4444;        /* Urgency, attention */
+      --neutral-gray: #64748b;     /* Balance, neutrality */
+      
+      /* Glassmorphism Variables */
+      --glass-bg: rgba(255, 255, 255, 0.1);
+      --glass-border: rgba(255, 255, 255, 0.2);
+      --glass-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      --glass-shadow-hover: 0 35px 60px -12px rgba(0, 0, 0, 0.35);
+      
+      /* Animation Variables */
+      --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-bounce: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #4facfe 100%);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: white;
+      overflow-x: hidden;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .timer-container {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 32px;
+      padding: 40px;
+      box-shadow: var(--glass-shadow);
+      transition: var(--transition-smooth);
+      max-width: 500px;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .timer-container::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: conic-gradient(from 0deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+      animation: rotate 20s linear infinite;
+      z-index: -1;
+    }
+
+    @keyframes rotate {
+      100% { transform: rotate(360deg); }
+    }
+
+    .timer-container:hover {
+      box-shadow: var(--glass-shadow-hover);
+      transform: translateY(-5px) scale(1.02);
+    }
+
+    .timer-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .timer-title {
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(45deg, #fff, #e0e7ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+      animation: titleGlow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes titleGlow {
+      from { text-shadow: 0 0 20px rgba(255, 255, 255, 0.5); }
+      to { text-shadow: 0 0 30px rgba(255, 255, 255, 0.8); }
+    }
+
+    .timer-subtitle {
+      font-size: 16px;
+      opacity: 0.8;
+      margin-bottom: 20px;
+    }
+
+    /* Timer Display */
+    .timer-display {
+      text-align: center;
+      margin-bottom: 40px;
+      position: relative;
+    }
+
+    .time-circle {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      margin: 0 auto 30px;
+    }
+
+    .progress-ring {
+      transform: rotate(-90deg);
+      filter: drop-shadow(0 0 20px rgba(79, 70, 229, 0.5));
+    }
+
+    .progress-ring circle {
+      fill: none;
+      stroke-width: 8;
+      stroke-linecap: round;
+      transition: var(--transition-smooth);
+    }
+
+    .progress-bg {
+      stroke: rgba(255, 255, 255, 0.2);
+    }
+
+    .progress-bar {
+      stroke: url(#timerGradient);
+      stroke-dasharray: 785; /* 2 * π * 125 */
+      stroke-dashoffset: 785;
+      transition: stroke-dashoffset 1s linear;
+      animation: progressGlow 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes progressGlow {
+      from { filter: drop-shadow(0 0 10px rgba(79, 70, 229, 0.5)); }
+      to { filter: drop-shadow(0 0 20px rgba(79, 70, 229, 0.8)); }
+    }
+
+    .time-display {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .time-digits {
+      font-size: 48px;
+      font-weight: 800;
+      font-family: 'Courier New', monospace;
+      color: white;
+      text-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+      margin-bottom: 8px;
+      transition: var(--transition-smooth);
+    }
+
+    .time-label {
+      font-size: 14px;
+      opacity: 0.8;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    /* Timer Presets */
+    .timer-presets {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .preset-btn {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 16px;
+      padding: 16px 12px;
+      color: white;
+      cursor: pointer;
+      transition: var(--transition-bounce);
+      text-align: center;
+      font-weight: 600;
+      font-size: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .preset-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.6s;
+    }
+
+    .preset-btn:hover::before {
+      left: 100%;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+      background: var(--focus-blue);
+      border-color: var(--focus-blue);
+      transform: translateY(-4px) scale(1.05);
+      box-shadow: 0 10px 25px rgba(79, 70, 229, 0.4);
+    }
+
+    .preset-time {
+      display: block;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .preset-label {
+      display: block;
+      font-size: 11px;
+      opacity: 0.8;
+    }
+
+    /* Custom Time Input */
+    .custom-time {
+      display: none;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .custom-time.active {
+      display: block;
+      animation: slideDown 0.5s ease;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .time-inputs {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .time-input {
+      width: 60px;
+      height: 60px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      color: white;
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      transition: var(--transition-smooth);
+    }
+
+    .time-input:focus {
+      border-color: var(--focus-blue);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.2);
+      transform: scale(1.1);
+    }
+
+    .time-separator {
+      font-size: 24px;
+      font-weight: 700;
+      opacity: 0.8;
+      animation: blink 1.5s infinite;
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 0.8; }
+      51%, 100% { opacity: 0.3; }
+    }
+
+    /* Control Buttons */
+    .timer-controls {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+
+    .control-btn {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, var(--focus-blue), var(--calm-cyan));
+      border: none;
+      border-radius: 50%;
+      color: white;
+      cursor: pointer;
+      transition: var(--transition-bounce);
+      box-shadow: 0 8px 25px rgba(79, 70, 229, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .control-btn:hover {
+      transform: translateY(-3px) scale(1.1);
+      box-shadow: 0 12px 35px rgba(79, 70, 229, 0.4);
+    }
+
+    .control-btn:active {
+      transform: translateY(-1px) scale(1.05);
+    }
+
+    .control-btn i {
+      font-size: 20px;
+      transition: var(--transition-smooth);
+    }
+
+    .control-btn.play {
+      background: linear-gradient(135deg, var(--success-green), var(--energy-orange));
+      box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+    }
+
+    .control-btn.pause {
+      background: linear-gradient(135deg, var(--energy-orange), var(--alert-red));
+      box-shadow: 0 8px 25px rgba(245, 158, 11, 0.3);
+    }
+
+    .control-btn.reset {
+      background: linear-gradient(135deg, var(--neutral-gray), var(--creative-purple));
+      box-shadow: 0 8px 25px rgba(100, 116, 139, 0.3);
+    }
+
+    /* Timer Modes */
+    .timer-modes {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .mode-btn {
+      padding: 12px 20px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 25px;
+      color: white;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      font-size: 14px;
+      font-weight: 600;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mode-btn::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      transition: all 0.6s;
+      transform: translate(-50%, -50%);
+    }
+
+    .mode-btn:hover::after {
+      width: 300px;
+      height: 300px;
+    }
+
+    .mode-btn.active,
+    .mode-btn:hover {
+      background: var(--focus-blue);
+      border-color: var(--focus-blue);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(79, 70, 229, 0.3);
+    }
+
+    /* Stats Panel */
+    .stats-panel {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: none;
+    }
+
+    .stats-panel.show {
+      display: block;
+      animation: fadeInUp 0.5s ease;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 16px;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      transition: var(--transition-smooth);
+    }
+
+    .stat-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--energy-orange);
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      opacity: 0.8;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Notifications */
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: linear-gradient(135deg, var(--success-green), var(--energy-orange));
+      color: white;
+      padding: 16px 24px;
+      border-radius: 12px;
+      box-shadow: var(--glass-shadow);
+      z-index: 1000;
+      transform: translateX(400px);
+      transition: var(--transition-smooth);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .notification.show {
+      transform: translateX(0);
+    }
+
+    .notification.hide {
+      transform: translateX(400px);
+    }
+
+    /* Settings Toggle */
+    .settings-toggle {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      backdrop-filter: blur(10px);
+    }
+
+    .settings-toggle:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: rotate(90deg) scale(1.1);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .timer-container {
+        padding: 30px 20px;
+        margin: 10px;
+      }
+
+      .time-circle {
+        width: 240px;
+        height: 240px;
+      }
+
+      .time-digits {
+        font-size: 36px;
+      }
+
+      .timer-title {
+        font-size: 24px;
+      }
+
+      .timer-presets {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .timer-controls {
+        gap: 12px;
+      }
+
+      .control-btn {
+        width: 50px;
+        height: 50px;
+      }
+
+      .control-btn i {
+        font-size: 18px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .time-circle {
+        width: 200px;
+        height: 200px;
+      }
+
+      .time-digits {
+        font-size: 28px;
+      }
+
+      .timer-presets {
+        grid-template-columns: 1fr;
+      }
+
+      .timer-modes {
+        flex-direction: column;
+      }
+    }
+
+    /* Sound Wave Animation */
+    .sound-waves {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .sound-waves.active {
+      opacity: 1;
+    }
+
+    .wave {
+      width: 300px;
+      height: 300px;
+      border: 2px solid rgba(79, 70, 229, 0.3);
+      border-radius: 50%;
+      position: absolute;
+      animation: soundWave 2s linear infinite;
+    }
+
+    .wave:nth-child(2) { animation-delay: 0.5s; }
+    .wave:nth-child(3) { animation-delay: 1s; }
+    .wave:nth-child(4) { animation-delay: 1.5s; }
+
+    @keyframes soundWave {
+      0% {
+        transform: scale(0.5);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(2);
+        opacity: 0;
+      }
+    }
+
+    /* Completion Animation */
+    .completion-burst {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    .burst-particle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: var(--energy-orange);
+      border-radius: 50%;
+      animation: burstParticle 1s ease-out forwards;
+    }
+
+    @keyframes burstParticle {
+      from {
+        transform: scale(0) translate(0, 0);
+        opacity: 1;
+      }
+      to {
+        transform: scale(1) translate(var(--tx), var(--ty));
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="timer-container">
+    <button class="settings-toggle" onclick="toggleStats()">
+      <i class="fas fa-cog"></i>
+    </button>
+
+    <div class="timer-header">
+      <h1 class="timer-title">
+        <i class="fas fa-stopwatch"></i>
+        Focus Timer
+      </h1>
+      <p class="timer-subtitle" id="timerSubtitle">Choose your focus duration</p>
+    </div>
+
+    <div class="timer-display">
+      <div class="time-circle">
+        <svg class="progress-ring" width="280" height="280" viewBox="0 0 280 280">
+          <defs>
+            <linearGradient id="timerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#4f46e5"/>
+              <stop offset="50%" style="stop-color:#06b6d4"/>
+              <stop offset="100%" style="stop-color:#10b981"/>
+            </linearGradient>
+          </defs>
+          <circle class="progress-bg" cx="140" cy="140" r="125"/>
+          <circle class="progress-bar" cx="140" cy="140" r="125" id="progressRing"/>
+        </svg>
+        
+        <div class="time-display">
+          <div class="time-digits" id="timeDisplay">25:00</div>
+          <div class="time-label" id="timeLabel">Minutes</div>
+        </div>
+        
+        <div class="sound-waves" id="soundWaves">
+          <div class="wave"></div>
+          <div class="wave"></div>
+          <div class="wave"></div>
+          <div class="wave"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Timer Modes -->
+    <div class="timer-modes">
+      <button class="mode-btn active" onclick="setMode('focus')" data-mode="focus">
+        <i class="fas fa-brain"></i> Focus
+      </button>
+      <button class="mode-btn" onclick="setMode('break')" data-mode="break">
+        <i class="fas fa-coffee"></i> Break
+      </button>
+      <button class="mode-btn" onclick="setMode('custom')" data-mode="custom">
+        <i class="fas fa-sliders-h"></i> Custom
+      </button>
+    </div>
+
+    <!-- Timer Presets -->
+    <div class="timer-presets" id="timerPresets">
+      <button class="preset-btn active" onclick="setTimer(25)" data-minutes="25">
+        <span class="preset-time">25m</span>
+        <span class="preset-label">Pomodoro</span>
+      </button>
+      <button class="preset-btn" onclick="setTimer(15)" data-minutes="15">
+        <span class="preset-time">15m</span>
+        <span class="preset-label">Quick</span>
+      </button>
+      <button class="preset-btn" onclick="setTimer(45)" data-minutes="45">
+        <span class="preset-time">45m</span>
+        <span class="preset-label">Deep Work</span>
+      </button>
+      <button class="preset-btn" onclick="setTimer(90)" data-minutes="90">
+        <span class="preset-time">90m</span>
+        <span class="preset-label">Flow</span>
+      </button>
+    </div>
+
+    <!-- Custom Time Input -->
+    <div class="custom-time" id="customTime">
+      <div class="time-inputs">
+        <input type="number" class="time-input" id="hoursInput" min="0" max="23" value="0" placeholder="00">
+        <span class="time-separator">:</span>
+        <input type="number" class="time-input" id="minutesInput" min="0" max="59" value="25" placeholder="00">
+        <span class="time-separator">:</span>
+        <input type="number" class="time-input" id="secondsInput" min="0" max="59" value="0" placeholder="00">
+      </div>
+      <button onclick="setCustomTimer()" style="width: 100%; padding: 12px; background: var(--focus-blue); border: none; border-radius: 12px; color: white; font-weight: 600; cursor: pointer; transition: var(--transition-smooth);">
+        <i class="fas fa-check"></i> Set Custom Time
+      </button>
+    </div>
+
+    <!-- Timer Controls -->
+    <div class="timer-controls">
+      <button class="control-btn play" onclick="startTimer()" id="startBtn">
+        <i class="fas fa-play"></i>
+      </button>
+      <button class="control-btn pause" onclick="pauseTimer()" id="pauseBtn" style="display: none;">
+        <i class="fas fa-pause"></i>
+      </button>
+      <button class="control-btn reset" onclick="resetTimer()" id="resetBtn">
+        <i class="fas fa-stop"></i>
+      </button>
+    </div>
+
+    <!-- Stats Panel -->
+    <div class="stats-panel" id="statsPanel">
+      <h3 style="text-align: center; margin-bottom: 16px; color: var(--energy-orange);">
+        <i class="fas fa-chart-bar"></i> Session Stats
+      </h3>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-value" id="sessionsToday">0</div>
+          <div class="stat-label">Today</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="totalTime">0h</div>
+          <div class="stat-label">Total Time</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="avgSession">0m</div>
+          <div class="stat-label">Average</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="streakDays">0</div>
+          <div class="stat-label">Streak</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification -->
+  <div class="notification" id="notification">
+    <div style="font-weight: 600; margin-bottom: 4px;" id="notificationTitle">Timer Complete!</div>
+    <div style="font-size: 14px; opacity: 0.9;" id="notificationMessage">Great work! Take a well-deserved break.</div>
+  </div>
+
+  <script>
+    // Timer State
+    let timerState = {
+      totalSeconds: 1500, // 25 minutes default
+      currentSeconds: 1500,
+      isRunning: false,
+      interval: null,
+      mode: 'focus', // focus, break, custom
+      sessions: JSON.parse(localStorage.getItem('timerSessions')) || [],
+      settings: JSON.parse(localStorage.getItem('timerSettings')) || {
+        soundEnabled: true,
+        autoStart: false,
+        notifications: true
+      }
+    };
+
+    // Initialize timer
+    document.addEventListener('DOMContentLoaded', function() {
+      updateDisplay();
+      updateStats();
+      loadSavedTimer();
+    });
+
+    // Set timer mode
+    function setMode(mode) {
+      timerState.mode = mode;
+      
+      // Update UI
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.dataset.mode === mode) {
+          btn.classList.add('active');
+        }
+      });
+
+      // Show/hide custom time input
+      const customTime = document.getElementById('customTime');
+      const presets = document.getElementById('timerPresets');
+      
+      if (mode === 'custom') {
+        customTime.classList.add('active');
+        presets.style.display = 'none';
+        document.getElementById('timerSubtitle').textContent = 'Set your custom duration';
+      } else {
+        customTime.classList.remove('active');
+        presets.style.display = 'grid';
+        
+        if (mode === 'focus') {
+          document.getElementById('timerSubtitle').textContent = 'Focus time - eliminate distractions';
+          setTimer(25); // Default focus time
+        } else if (mode === 'break') {
+          document.getElementById('timerSubtitle').textContent = 'Break time - rest and recharge';
+          setTimer(5); // Default break time
+        }
+      }
+
+      resetTimer();
+    }
+
+    // Set timer duration
+    function setTimer(minutes) {
+      if (timerState.isRunning) {
+        resetTimer();
+      }
+
+      const seconds = minutes * 60;
+      timerState.totalSeconds = seconds;
+      timerState.currentSeconds = seconds;
+
+      // Update active preset button
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (parseInt(btn.dataset.minutes) === minutes) {
+          btn.classList.add('active');
+        }
+      });
+
+      updateDisplay();
+      updateProgress();
+      saveTimer();
+
+      showNotification('Timer Set', `${minutes} minutes selected`);
+    }
+
+    // Set custom timer
+    function setCustomTimer() {
+      const hours = parseInt(document.getElementById('hoursInput').value) || 0;
+      const minutes = parseInt(document.getElementById('minutesInput').value) || 0;
+      const seconds = parseInt(document.getElementById('secondsInput').value) || 0;
+
+      if (hours === 0 && minutes === 0 && seconds === 0) {
+        showNotification('Invalid Time', 'Please set a time greater than 0');
+        return;
+      }
+
+      const totalSeconds = (hours * 3600) + (minutes * 60) + seconds;
+      timerState.totalSeconds = totalSeconds;
+      timerState.currentSeconds = totalSeconds;
+
+      updateDisplay();
+      updateProgress();
+      saveTimer();
+
+      const timeStr = `${hours > 0 ? hours + 'h ' : ''}${minutes > 0 ? minutes + 'm ' : ''}${seconds > 0 ? seconds + 's' : ''}`;
+      showNotification('Custom Timer Set', timeStr.trim());
+    }
+
+    // Start timer
+    function startTimer() {
+      if (timerState.currentSeconds <= 0) {
+        showNotification('Timer Complete', 'Please set a new time');
+        return;
+      }
+
+      timerState.isRunning = true;
+      
+      // Update button visibility
+      document.getElementById('startBtn').style.display = 'none';
+      document.getElementById('pauseBtn').style.display = 'block';
+      
+      // Add sound waves animation
+      document.getElementById('soundWaves').classList.add('active');
+      
+      // Start countdown
+      timerState.interval = setInterval(() => {
+        timerState.currentSeconds--;
+        updateDisplay();
+        updateProgress();
+        
+        if (timerState.currentSeconds <= 0) {
+          completeTimer();
+        }
+      }, 1000);
+
+      saveTimer();
+      showNotification('Timer Started', 'Stay focused! You got this! 💪');
+      
+      // Update subtitle for motivation
+      const motivationalMessages = [
+        'Deep focus mode activated 🎯',
+        'You\'re in the zone now! 🔥',
+        'Greatness is being built! ⚡',
+        'Focus like a laser beam! 🎯',
+        'Making progress happen! 🚀'
+      ];
+      
+      const randomMessage = motivationalMessages[Math.floor(Math.random() * motivationalMessages.length)];
+      document.getElementById('timerSubtitle').textContent = randomMessage;
+    }
+
+    // Pause timer
+    function pauseTimer() {
+      timerState.isRunning = false;
+      clearInterval(timerState.interval);
+      
+      // Update button visibility
+      document.getElementById('startBtn').style.display = 'block';
+      document.getElementById('pauseBtn').style.display = 'none';
+      
+      // Remove sound waves animation
+      document.getElementById('soundWaves').classList.remove('active');
+      
+      saveTimer();
+      showNotification('Timer Paused', 'Take a breath, resume when ready');
+      
+      document.getElementById('timerSubtitle').textContent = 'Paused - Resume when ready';
+    }
+
+    // Reset timer
+    function resetTimer() {
+      timerState.isRunning = false;
+      clearInterval(timerState.interval);
+      timerState.currentSeconds = timerState.totalSeconds;
+      
+      // Update button visibility
+      document.getElementById('startBtn').style.display = 'block';
+      document.getElementById('pauseBtn').style.display = 'none';
+      
+      // Remove sound waves animation
+      document.getElementById('soundWaves').classList.remove('active');
+      
+      updateDisplay();
+      updateProgress();
+      saveTimer();
+      
+      showNotification('Timer Reset', 'Ready for a fresh start!');
+      
+      // Reset subtitle based on mode
+      const subtitles = {
+        focus: 'Focus time - eliminate distractions',
+        break: 'Break time - rest and recharge',
+        custom: 'Set your custom duration'
+      };
+      document.getElementById('timerSubtitle').textContent = subtitles[timerState.mode];
+    }
+
+    // Complete timer
+    function completeTimer() {
+      timerState.isRunning = false;
+      clearInterval(timerState.interval);
+      timerState.currentSeconds = 0;
+      
+      // Update button visibility
+      document.getElementById('startBtn').style.display = 'block';
+      document.getElementById('pauseBtn').style.display = 'none';
+      
+      // Remove sound waves animation
+      document.getElementById('soundWaves').classList.remove('active');
+      
+      // Add completion burst animation
+      createCompletionBurst();
+      
+      // Play completion sound (if enabled)
+      if (timerState.settings.soundEnabled) {
+        playCompletionSound();
+      }
+      
+      // Save session
+      const session = {
+        id: Date.now(),
+        mode: timerState.mode,
+        duration: Math.floor(timerState.totalSeconds / 60), // in minutes
+        completedAt: new Date().toISOString(),
+        date: new Date().toDateString()
+      };
+      
+      timerState.sessions.push(session);
+      localStorage.setItem('timerSessions', JSON.stringify(timerState.sessions));
+      
+      updateDisplay();
+      updateProgress();
+      updateStats();
+      saveTimer();
+      
+      // Show completion message
+      const completionMessages = {
+        focus: 'Focus session complete! 🎉 Time for a break!',
+        break: 'Break time over! 💪 Ready to focus again?',
+        custom: 'Timer complete! 🎯 Great work!'
+      };
+      
+      showNotification('🎉 Session Complete!', completionMessages[timerState.mode]);
+      document.getElementById('timerSubtitle').textContent = '🎉 Session Complete! Great work!';
+      
+      // Auto-suggest next action
+      setTimeout(() => {
+        if (timerState.mode === 'focus') {
+          if (confirm('🎯 Focus session complete! Take a 5-minute break?')) {
+            setMode('break');
+            setTimer(5);
+            if (timerState.settings.autoStart) {
+              startTimer();
+            }
+          }
+        } else if (timerState.mode === 'break') {
+          if (confirm('☕ Break complete! Start another focus session?')) {
+            setMode('focus');
+            setTimer(25);
+            if (timerState.settings.autoStart) {
+              startTimer();
+            }
+          }
+        }
+      }, 2000);
+    }
+
+    // Update display
+    function updateDisplay() {
+      const hours = Math.floor(timerState.currentSeconds / 3600);
+      const minutes = Math.floor((timerState.currentSeconds % 3600) / 60);
+      const seconds = timerState.currentSeconds % 60;
+
+      let displayTime;
+      let label;
+
+      if (hours > 0) {
+        displayTime = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        label = 'Hours';
+      } else if (minutes > 0) {
+        displayTime = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        label = 'Minutes';
+      } else {
+        displayTime = `00:${seconds.toString().padStart(2, '0')}`;
+        label = 'Seconds';
+      }
+
+      document.getElementById('timeDisplay').textContent = displayTime;
+      document.getElementById('timeLabel').textContent = label;
+
+      // Update document title
+      document.title = timerState.isRunning ? `${displayTime} - Focus Timer` : 'Focus Timer';
+
+      // Change color based on time remaining
+      const timeDigits = document.getElementById('timeDisplay');
+      const percentage = (timerState.currentSeconds / timerState.totalSeconds) * 100;
+      
+      if (percentage > 50) {
+        timeDigits.style.color = '#10b981'; // Green
+      } else if (percentage > 20) {
+        timeDigits.style.color = '#f59e0b'; // Orange
+      } else {
+        timeDigits.style.color = '#ef4444'; // Red
+        timeDigits.style.animation = percentage < 10 ? 'blink 1s infinite' : 'none';
+      }
+    }
+
+    // Update progress ring
+    function updateProgress() {
+      const progressRing = document.getElementById('progressRing');
+      const circumference = 2 * Math.PI * 125; // radius = 125
+      const progress = 1 - (timerState.currentSeconds / timerState.totalSeconds);
+      const offset = circumference * (1 - progress);
+      
+      progressRing.style.strokeDashoffset = offset;
+      
+      // Change progress color based on progress
+      const percentage = progress * 100;
+      let gradient;
+      
+      if (percentage < 33) {
+        gradient = 'url(#timerGradient)'; // Blue to cyan
+      } else if (percentage < 66) {
+        gradient = '#f59e0b'; // Orange
+      } else {
+        gradient = '#10b981'; // Green
+      }
+      
+      // Update gradient dynamically
+      const progressBar = document.querySelector('.progress-bar');
+      if (percentage >= 33) {
+        progressBar.style.stroke = gradient;
+      } else {
+        progressBar.style.stroke = 'url(#timerGradient)';
+      }
+    }
+
+    // Toggle stats panel
+    function toggleStats() {
+      const statsPanel = document.getElementById('statsPanel');
+      statsPanel.classList.toggle('show');
+      
+      if (statsPanel.classList.contains('show')) {
+        updateStats();
+      }
+    }
+
+    // Update statistics
+    function updateStats() {
+      const today = new Date().toDateString();
+      const todaySessions = timerState.sessions.filter(s => s.date === today);
+      const totalMinutes = timerState.sessions.reduce((sum, s) => sum + s.duration, 0);
+      const avgSession = timerState.sessions.length > 0 ? Math.round(totalMinutes / timerState.sessions.length) : 0;
+      
+      // Calculate streak
+      let streak = 0;
+      const dates = [...new Set(timerState.sessions.map(s => s.date))].sort().reverse();
+      const currentDate = new Date();
+      
+      for (let i = 0; i < dates.length; i++) {
+        const date = new Date(dates[i]);
+        const daysDiff = Math.floor((currentDate - date) / (1000 * 60 * 60 * 24));
+        
+        if (daysDiff === i) {
+          streak++;
+        } else {
+          break;
+        }
+      }
+
+      document.getElementById('sessionsToday').textContent = todaySessions.length;
+      document.getElementById('totalTime').textContent = Math.floor(totalMinutes / 60) + 'h';
+      document.getElementById('avgSession').textContent = avgSession + 'm';
+      document.getElementById('streakDays').textContent = streak;
+    }
+
+    // Create completion burst animation
+    function createCompletionBurst() {
+      const burstContainer = document.createElement('div');
+      burstContainer.className = 'completion-burst';
+      document.body.appendChild(burstContainer);
+
+      // Create particles
+      for (let i = 0; i < 20; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'burst-particle';
+        
+        const angle = (i / 20) * 2 * Math.PI;
+        const distance = 100 + Math.random() * 100;
+        const tx = Math.cos(angle) * distance;
+        const ty = Math.sin(angle) * distance;
+        
+        particle.style.setProperty('--tx', tx + 'px');
+        particle.style.setProperty('--ty', ty + 'px');
+        particle.style.background = `hsl(${Math.random() * 360}, 70%, 60%)`;
+        particle.style.animationDelay = (i * 0.05) + 's';
+        
+        burstContainer.appendChild(particle);
+      }
+
+      // Remove after animation
+      setTimeout(() => {
+        document.body.removeChild(burstContainer);
+      }, 1000);
+    }
+
+    // Play completion sound
+    function playCompletionSound() {
+      // Create audio context for completion sound
+      if (typeof(AudioContext) !== 'undefined' || typeof(webkitAudioContext) !== 'undefined') {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const audioContext = new AudioContext();
+        
+        // Create a pleasant completion sound
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+        oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.2); // E5
+        oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.4); // G5
+        
+        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.8);
+        
+        oscillator.start(audioContext.currentTime);
+        oscillator.stop(audioContext.currentTime + 0.8);
+      }
+    }
+
+    // Show notification
+    function showNotification(title, message) {
+      const notification = document.getElementById('notification');
+      const titleEl = document.getElementById('notificationTitle');
+      const messageEl = document.getElementById('notificationMessage');
+      
+      titleEl.textContent = title;
+      messageEl.textContent = message;
+      
+      notification.classList.add('show');
+      
+      setTimeout(() => {
+        notification.classList.remove('show');
+        notification.classList.add('hide');
+        
+        setTimeout(() => {
+          notification.classList.remove('hide');
+        }, 300);
+      }, 3000);
+    }
+
+    // Save timer state
+    function saveTimer() {
+      const saveData = {
+        totalSeconds: timerState.totalSeconds,
+        currentSeconds: timerState.currentSeconds,
+        mode: timerState.mode,
+        lastSaved: new Date().toISOString()
+      };
+      localStorage.setItem('timerState', JSON.stringify(saveData));
+    }
+
+    // Load saved timer state
+    function loadSavedTimer() {
+      const saved = localStorage.getItem('timerState');
+      if (saved) {
+        try {
+          const saveData = JSON.parse(saved);
+          const lastSaved = new Date(saveData.lastSaved);
+          const now = new Date();
+          const timeDiff = Math.floor((now - lastSaved) / 1000);
+          
+          // Only restore if saved within last hour
+          if (timeDiff < 3600) {
+            timerState.totalSeconds = saveData.totalSeconds;
+            timerState.currentSeconds = saveData.currentSeconds;
+            setMode(saveData.mode);
+            updateDisplay();
+            updateProgress();
+          }
+        } catch (e) {
+          console.log('Could not load saved timer state');
+        }
+      }
+    }
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+      if (e.target.tagName === 'INPUT') return;
+      
+      switch(e.key.toLowerCase()) {
+        case ' ': // Spacebar
+          e.preventDefault();
+          if (timerState.isRunning) {
+            pauseTimer();
+          } else {
+            startTimer();
+          }
+          break;
+        case 'r': // R key
+          resetTimer();
+          break;
+        case '1':
+          setTimer(25);
+          break;
+        case '2':
+          setTimer(15);
+          break;
+        case '3':
+          setTimer(45);
+          break;
+        case '4':
+          setTimer(90);
+          break;
+        case 'f':
+          setMode('focus');
+          break;
+        case 'b':
+          setMode('break');
+          break;
+        case 'c':
+          setMode('custom');
+          break;
+        case 's':
+          toggleStats();
+          break;
+      }
+    });
+
+    // Handle custom time inputs
+    document.getElementById('hoursInput').addEventListener('input', function() {
+      if (this.value > 23) this.value = 23;
+      if (this.value < 0) this.value = 0;
+    });
+
+    document.getElementById('minutesInput').addEventListener('input', function() {
+      if (this.value > 59) this.value = 59;
+      if (this.value < 0) this.value = 0;
+    });
+
+    document.getElementById('secondsInput').addEventListener('input', function() {
+      if (this.value > 59) this.value = 59;
+      if (this.value < 0) this.value = 0;
+    });
+
+    // Add enter key support for custom time
+    document.querySelectorAll('.time-input').forEach(input => {
+      input.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          setCustomTimer();
+        }
+      });
+    });
+
+    // Prevent browser from closing/refreshing during active timer
+    window.addEventListener('beforeunload', function(e) {
+      if (timerState.isRunning) {
+        e.preventDefault();
+        e.returnValue = '';
+        return '';
+      }
+    });
+
+    // Handle visibility change (tab switching)
+    document.addEventListener('visibilitychange', function() {
+      if (!document.hidden && timerState.isRunning) {
+        // Sync timer when tab becomes visible again
+        const saved = localStorage.getItem('timerState');
+        if (saved) {
+          try {
+            const saveData = JSON.parse(saved);
+            const lastSaved = new Date(saveData.lastSaved);
+            const now = new Date();
+            const elapsed = Math.floor((now - lastSaved) / 1000);
+            
+            if (timerState.isRunning && elapsed > 0) {
+              timerState.currentSeconds = Math.max(0, timerState.currentSeconds - elapsed);
+              updateDisplay();
+              updateProgress();
+              
+              if (timerState.currentSeconds <= 0) {
+                completeTimer();
+              }
+            }
+          } catch (e) {
+            console.log('Could not sync timer');
+          }
+        }
+      }
+    });
+
+    // Initialize with welcome message
+    setTimeout(() => {
+      showNotification('🚀 Welcome!', 'Use SPACE to start/pause, R to reset');
+    }, 500);
+
+    console.log('✅ Flexible Glassmorphism Timer Loaded!');
+    console.log('⌨️ Keyboard Shortcuts:');
+    console.log('   SPACE = Start/Pause');
+    console.log('   R = Reset');
+    console.log('   1-4 = Preset timers');
+    console.log('   F = Focus mode');
+    console.log('   B = Break mode');
+    console.log('   C = Custom mode');
+    console.log('   S = Show/hide stats');
+  </script>
+</body>
+</html>

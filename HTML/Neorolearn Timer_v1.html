@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroLearn Timer | Advanced Learning Techniques</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        :root {
+            --focus-blue: #4f46e5;
+            --energy-orange: #f59e0b;
+            --success-green: #10b981;
+            --calm-cyan: #06b6d4;
+            --creative-purple: #8b5cf6;
+            --alert-red: #ef4444;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text-light: rgba(255, 255, 255, 0.9);
+            --text-lighter: rgba(255, 255, 255, 0.7);
+        }
+
+        body {
+            background: linear-gradient(-45deg, #1e3c72, #2a5298, #6a11cb, #2575fc);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--text-light);
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .timer-section {
+            grid-column: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        .techniques-section {
+            grid-column: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .techniques-section.collapsed {
+            height: 70px;
+            overflow: hidden;
+        }
+
+        .techniques-section.collapsed .techniques-content {
+            display: none;
+            overflow: auto;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .toggle-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            width: 50px;
+            height: 26px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-btn.active {
+            background: var(--success-green);
+        }
+
+        .toggle-btn::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-btn.active::after {
+            left: calc(100% - 23px);
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            text-align: center;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, var(--focus-blue), var(--creative-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: breathing 3s ease-in-out infinite;
+        }
+
+        @keyframes breathing {
+            0%, 100% { text-shadow: 0 0 10px rgba(79, 70, 229, 0.5); }
+            50% { text-shadow: 0 0 20px rgba(79, 70, 229, 0.8), 0 0 30px rgba(79, 70, 229, 0.6); }
+        }
+
+        .timer-display {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .progress-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring circle {
+            fill: transparent;
+            stroke-width: 8;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.5s ease;
+        }
+
+        .progress-bg {
+            stroke: rgba(255, 255, 255, 0.1);
+        }
+
+        .progress-fill {
+            stroke: var(--focus-blue);
+            stroke-dasharray: 879.2;
+            stroke-dashoffset: 879.2;
+        }
+
+        .time {
+            font-size: 4rem;
+            font-weight: 700;
+            z-index: 10;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn-start {
+            background: var(--success-green);
+            color: white;
+        }
+
+        .btn-pause {
+            background: var(--energy-orange);
+            color: white;
+        }
+
+        .btn-reset {
+            background: var(--alert-red);
+            color: white;
+        }
+
+        .mode-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .mode-btn {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .mode-btn.active {
+            background: var(--focus-blue);
+            box-shadow: 0 0 15px rgba(79, 70, 229, 0.5);
+        }
+
+        .mode-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .technique-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            margin-bottom: 10px;
+            padding: 20px;
+            border-left: 4px solid;
+            transition: transform 0.3s ease, background 0.3s ease;
+        }
+
+        .technique-card:hover {
+            transform: translateX(5px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .technique-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .technique-card p {
+            color: var(--text-lighter);
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+
+        .memory { border-color: var(--focus-blue); }
+        .learning { border-color: var(--creative-purple); }
+        .study { border-color: var(--success-green); }
+        .reading { border-color: var(--calm-cyan); }
+
+        .sound-waves {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 20px;
+            height: 30px;
+            align-items: flex-end;
+        }
+
+        .wave {
+            width: 6px;
+            background: var(--focus-blue);
+            border-radius: 3px;
+            animation: wavePulse 1.5s ease-in-out infinite;
+            animation-play-state: paused;
+        }
+
+        .wave:nth-child(2) { animation-delay: 0.2s; }
+        .wave:nth-child(3) { animation-delay: 0.4s; }
+        .wave:nth-child(4) { animation-delay: 0.6s; }
+        .wave:nth-child(5) { animation-delay: 0.8s; }
+
+        @keyframes wavePulse {
+            0%, 100% { height: 5px; }
+            50% { height: 25px; }
+        }
+
+        .active-session {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-light);
+            padding: 10px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--energy-orange);
+            animation: particleBurst 1s ease-out forwards;
+        }
+
+        @keyframes particleBurst {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+
+        .custom-timer-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .custom-timer-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .custom-timer-content {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+        }
+
+        .custom-timer-modal.active .custom-timer-content {
+            transform: translateY(0);
+        }
+
+        .custom-timer-content h3 {
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        .custom-input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .custom-input {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .custom-input label {
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: var(--text-lighter);
+        }
+
+        .custom-input input {
+            padding: 12px 15px;
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            font-size: 1rem;
+        }
+
+        .custom-input input:focus {
+            outline: none;
+            border-color: var(--focus-blue);
+        }
+
+        .custom-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .custom-buttons .btn {
+            flex: 1;
+            justify-content: center;
+        }
+
+        @media (max-width: 968px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .timer-section, .techniques-section {
+                grid-column: 1;
+            }
+
+            h1 {
+                font-size: 2.2rem;
+            }
+
+            .timer-display {
+                width: 250px;
+                height: 250px;
+            }
+
+            .time {
+                font-size: 3.2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .timer-display {
+                width: 220px;
+                height: 220px;
+            }
+
+            .time {
+                font-size: 2.8rem;
+            }
+
+            .btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+
+            .mode-btn {
+                padding: 8px 15px;
+                font-size: 0.8rem;
+            }
+
+            .custom-input-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Timer Section -->
+        <div class="glass-card timer-section">
+            <h1>NeuroLearn Timer</h1>
+            <div class="timer-display">
+                <svg class="progress-ring" width="300" height="300">
+                    <circle class="progress-bg" cx="150" cy="150" r="140"></circle>
+                    <circle class="progress-fill" cx="150" cy="150" r="140"></circle>
+                </svg>
+                <div class="time">25:00</div>
+            </div>
+
+            <div class="sound-waves">
+                <div class="wave"></div>
+                <div class="wave"></div>
+                <div class="wave"></div>
+                <div class="wave"></div>
+                <div class="wave"></div>
+            </div>
+
+            <div class="active-session">Focus Session: Pomodoro Technique</div>
+
+            <div class="timer-controls">
+                <button class="btn btn-start"><i class="fas fa-play"></i> Start</button>
+                <button class="btn btn-pause"><i class="fas fa-pause"></i> Pause</button>
+                <button class="btn btn-reset"><i class="fas fa-redo"></i> Reset</button>
+            </div>
+
+            <div class="mode-selector">
+                <button class="mode-btn active" data-time="1500">Pomodoro</button>
+                <button class="mode-btn" data-time="2700">Deep Work</button>
+                <button class="mode-btn" data-time="300">Spaced Repetition</button>
+                <button class="mode-btn" data-time="1200">Memory Palace</button>
+                <button class="mode-btn" data-time="1800">Mind Mapping</button>
+                <button class="mode-btn" data-time="900">Ultralearning</button>
+                <button class="mode-btn" id="custom-mode-btn">Custom</button>
+            </div>
+        </div>
+
+        <!-- Techniques Section -->
+        <div class="glass-card techniques-section">
+            <div class="section-header">
+                <h2>Learning & Memory Techniques</h2>
+                <div class="toggle-btn active" id="techniques-toggle">
+                    <span class="toggle-slider"></span>
+                </div>
+            </div>
+
+            <div class="techniques-content">
+                <div class="technique-card memory">
+                    <h3><i class="fas fa-brain"></i> Memory Enhancement</h3>
+                    <p>Memory Palace, Spaced Repetition, Active Recall, Mnemonics, Dominic System, SEE-LINK-GO method. Transform abstract information into vivid, memorable imagery.</p>
+                </div>
+
+                <div class="technique-card learning">
+                    <h3><i class="fas fa-bolt"></i> Accelerated Learning</h3>
+                    <p>Meta-Learning, Ultralearning, Rapid Skill Acquisition, Deep Work, 80/20 Principle. Learn how to learn before diving into content.</p>
+                </div>
+
+                <div class="technique-card study">
+                    <h3><i class="fas fa-book-open"></i> Study Effectiveness</h3>
+                    <p>Focused vs. Diffuse Thinking, Chunking, Pomodoro Technique, Deliberate Practice, Eliminate Distractions, Regular Testing.</p>
+                </div>
+
+                <div class="technique-card reading">
+                    <h3><i class="fas fa-eye"></i> Speed Reading</h3>
+                    <p>Minimize subvocalization, expand peripheral vision, use guides. Techniques from Evelyn Wood, Howard Berg, and modern programs like Iris Reading.</p>
+                </div>
+
+                <div class="technique-card">
+                    <h3><i class="fas fa-heartbeat"></i> Cognitive Health</h3>
+                    <p>Holistic approach: consistent exercise, healthy diet, social engagement. Combine brain training with lifestyle factors for optimal results.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Timer Modal -->
+    <div class="custom-timer-modal" id="custom-timer-modal">
+        <div class="custom-timer-content">
+            <h3>Set Custom Timer</h3>
+            <div class="custom-input-group">
+                <div class="custom-input">
+                    <label for="custom-minutes">Minutes</label>
+                    <input type="number" id="custom-minutes" min="0" max="120" value="25">
+                </div>
+                <div class="custom-input">
+                    <label for="custom-seconds">Seconds</label>
+                    <input type="number" id="custom-seconds" min="0" max="59" value="0">
+                </div>
+            </div>
+            <div class="custom-buttons">
+                <button class="btn btn-start" id="set-custom-timer">Set Timer</button>
+                <button class="btn btn-reset" id="cancel-custom-timer">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="particles" id="particles"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Timer variables
+            let timeLeft = 1500; // 25 minutes in seconds
+            let timerInterval = null;
+            let isRunning = false;
+            let currentMode = 'pomodoro';
+
+            // DOM elements
+            const timeDisplay = document.querySelector('.time');
+            const progressFill = document.querySelector('.progress-fill');
+            const startBtn = document.querySelector('.btn-start');
+            const pauseBtn = document.querySelector('.btn-pause');
+            const resetBtn = document.querySelector('.btn-reset');
+            const modeBtns = document.querySelectorAll('.mode-btn');
+            const soundWaves = document.querySelectorAll('.wave');
+            const activeSession = document.querySelector('.active-session');
+            const particlesContainer = document.getElementById('particles');
+            const techniquesToggle = document.getElementById('techniques-toggle');
+            const techniquesSection = document.querySelector('.techniques-section');
+            const customModeBtn = document.getElementById('custom-mode-btn');
+            const customTimerModal = document.getElementById('custom-timer-modal');
+            const setCustomTimerBtn = document.getElementById('set-custom-timer');
+            const cancelCustomTimerBtn = document.getElementById('cancel-custom-timer');
+            const customMinutesInput = document.getElementById('custom-minutes');
+            const customSecondsInput = document.getElementById('custom-seconds');
+
+            // Mode configurations
+            const modeConfig = {
+                pomodoro: { time: 1500, name: 'Pomodoro Technique', color: 'var(--focus-blue)' },
+                'deep-work': { time: 2700, name: 'Deep Work Session', color: 'var(--calm-cyan)' },
+                'spaced-repetition': { time: 300, name: 'Spaced Repetition', color: 'var(--success-green)' },
+                'memory-palace': { time: 1200, name: 'Memory Palace Training', color: 'var(--creative-purple)' },
+                'mind-mapping': { time: 1800, name: 'Mind Mapping Session', color: 'var(--energy-orange)' },
+                ultralearning: { time: 900, name: 'Ultralearning Sprint', color: 'var(--alert-red)' },
+                custom: { time: 1500, name: 'Custom Session', color: 'var(--focus-blue)' }
+            };
+
+            // Initialize the timer display
+            updateDisplay();
+
+            // Event listeners
+            startBtn.addEventListener('click', startTimer);
+            pauseBtn.addEventListener('click', pauseTimer);
+            resetBtn.addEventListener('click', resetTimer);
+
+            // Techniques section toggle
+            techniquesToggle.addEventListener('click', function() {
+                this.classList.toggle('active');
+                techniquesSection.classList.toggle('collapsed');
+            });
+
+            // Mode selection
+            modeBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (this.id === 'custom-mode-btn') {
+                        openCustomTimerModal();
+                        return;
+                    }
+
+                    // Remove active class from all buttons
+                    modeBtns.forEach(b => b.classList.remove('active'));
+
+                    // Add active class to clicked button
+                    this.classList.add('active');
+
+                    // Get the mode from data attribute
+                    const mode = this.textContent.toLowerCase().replace(' ', '-');
+                    currentMode = mode;
+
+                    // Reset timer with new time
+                    timeLeft = modeConfig[mode].time;
+                    updateDisplay();
+
+                    // Update session info
+                    activeSession.textContent = `Focus Session: ${modeConfig[mode].name}`;
+
+                    // Update progress ring color
+                    progressFill.style.stroke = modeConfig[mode].color;
+                });
+            });
+
+            // Custom timer modal functions
+            function openCustomTimerModal() {
+                customTimerModal.classList.add('active');
+            }
+
+            function closeCustomTimerModal() {
+                customTimerModal.classList.remove('active');
+            }
+
+            setCustomTimerBtn.addEventListener('click', function() {
+                const minutes = parseInt(customMinutesInput.value) || 0;
+                const seconds = parseInt(customSecondsInput.value) || 0;
+                const totalSeconds = minutes * 60 + seconds;
+
+                if (totalSeconds > 0) {
+                    // Remove active class from all buttons
+                    modeBtns.forEach(b => b.classList.remove('active'));
+
+                    // Set custom mode
+                    currentMode = 'custom';
+                    modeConfig.custom.time = totalSeconds;
+                    modeConfig.custom.name = 'Custom Session';
+
+                    // Reset timer with custom time
+                    timeLeft = totalSeconds;
+                    updateDisplay();
+
+                    // Update session info
+                    activeSession.textContent = `Focus Session: ${modeConfig.custom.name}`;
+
+                    // Update progress ring color
+                    progressFill.style.stroke = modeConfig.custom.color;
+
+                    closeCustomTimerModal();
+                } else {
+                    alert('Please enter a valid time (at least 1 second)');
+                }
+            });
+
+            cancelCustomTimerBtn.addEventListener('click', closeCustomTimerModal);
+
+            // Close modal when clicking outside
+            customTimerModal.addEventListener('click', function(e) {
+                if (e.target === customTimerModal) {
+                    closeCustomTimerModal();
+                }
+            });
+
+            // Timer functions
+            function startTimer() {
+                if (isRunning) return;
+
+                isRunning = true;
+                startBtn.disabled = true;
+
+                // Animate sound waves
+                soundWaves.forEach(wave => {
+                    wave.style.animationPlayState = 'running';
+                });
+
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    updateDisplay();
+
+                    if (timeLeft <= 0) {
+                        timerComplete();
+                    }
+                }, 1000);
+            }
+
+            function pauseTimer() {
+                if (!isRunning) return;
+
+                isRunning = false;
+                startBtn.disabled = false;
+                clearInterval(timerInterval);
+
+                // Pause sound waves
+                soundWaves.forEach(wave => {
+                    wave.style.animationPlayState = 'paused';
+                });
+            }
+
+            function resetTimer() {
+                pauseTimer();
+                timeLeft = modeConfig[currentMode].time;
+                updateDisplay();
+            }
+
+            function timerComplete() {
+                pauseTimer();
+
+                // Create particle burst effect
+                createParticleBurst();
+
+                // Show notification
+                activeSession.textContent = 'Session Complete! Take a Break.';
+                activeSession.style.background = 'rgba(16, 185, 129, 0.3)';
+
+                // Reset after 5 seconds
+                setTimeout(() => {
+                    activeSession.textContent = `Focus Session: ${modeConfig[currentMode].name}`;
+                    activeSession.style.background = 'rgba(255, 255, 255, 0.1)';
+                    resetTimer();
+                }, 5000);
+            }
+
+            function updateDisplay() {
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                timeDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+                // Update progress ring
+                const circumference = 2 * Math.PI * 140;
+                const offset = circumference - (timeLeft / modeConfig[currentMode].time) * circumference;
+                progressFill.style.strokeDashoffset = offset;
+            }
+
+            function createParticleBurst() {
+                particlesContainer.style.opacity = '1';
+                particlesContainer.innerHTML = '';
+
+                for (let i = 0; i < 50; i++) {
+                    const particle = document.createElement('div');
+                    particle.classList.add('particle');
+
+                    // Random position around the center
+                    const angle = Math.random() * Math.PI * 2;
+                    const distance = 100 + Math.random() * 200;
+                    const tx = Math.cos(angle) * distance;
+                    const ty = Math.sin(angle) * distance;
+
+                    particle.style.setProperty('--tx', `${tx}px`);
+                    particle.style.setProperty('--ty', `${ty}px`);
+
+                    // Random color from our palette
+                    const colors = [
+                        'var(--focus-blue)', 'var(--energy-orange)',
+                        'var(--success-green)', 'var(--calm-cyan)',
+                        'var(--creative-purple)', 'var(--alert-red)'
+                    ];
+                    particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+
+                    // Random size
+                    const size = 5 + Math.random() * 10;
+                    particle.style.width = `${size}px`;
+                    particle.style.height = `${size}px`;
+
+                    // Random delay
+                    particle.style.animationDelay = `${Math.random() * 0.5}s`;
+
+                    particlesContainer.appendChild(particle);
+                }
+
+                // Hide particles after animation
+                setTimeout(() => {
+                    particlesContainer.style.opacity = '0';
+                }, 1000);
+            }
+        });
+    </script>
+</body>
+</html>

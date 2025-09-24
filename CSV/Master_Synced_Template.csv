@@ -1,0 +1,71 @@
+Step,Title,Content
+"1","Understanding the Master Skeleton","This is a 'Synced Block' that will act as the foundation for all your task templates. Any change made to the 'master' copy will automatically update everywhere it is used."
+"2","Create the Synced Block","1. Go to any page in your Notion workspace.
+2. Type `/synced` and select 'Create new synced block'.
+3. A new block will appear. Click the 'New' text and rename it to 'Master Task Skeleton'."
+"3","Copy and Paste the Template","Copy the entire text from the 'Content' cell in the next step (Step 4). Go back to your new 'Master Task Skeleton' synced block, click inside it, and paste the text. The formatting (headings, checkboxes, etc.) will appear."
+"4","MASTER TEMPLATE CONTENT","# 📝 Task Overview
+- **Objective:** [Brief goal for this session]
+- **Area/Section:** {{Section}}
+- **Tags:** {{Tags}}
+- **Priority:** {{Priority}}
+- **Due:** {{Due Date}}
+- **Duration:** {{Duration}} minutes
+- **Resource:** {{Resource}}
+
+---
+
+## 📅 Plan
+- **Time Block:** ☐ Start {{Due Date}} for {{Duration}} min
+- **Success Criteria:**
+  - ☐ Clear outcome achieved
+  - ☐ Deliverable completed or summary written
+- **Focus Environment:** ☐ Phone away, distractions minimized
+
+---
+
+## ✅ Subtasks
+- ☐ **Prepare** (materials/environment setup)
+- ☐ **Main Work** (deep focus session)
+- ☐ **Review & Tidy** (organize notes/files)
+- ☐ **Log Outcome** (update progress, next step)
+
+---
+
+## 📚 Notes & Resources
+**Key Points:**
+-
+
+**Reference Materials:**
+- Links/files from Resource relation will show here via Rollup
+
+**Today's Focus:**
+-
+
+---
+
+## 🎯 Reflection
+**What went well:**
+-
+
+**What was challenging:**
+-
+
+**Next action for tomorrow:**
+-
+
+**Learning insights:**
+-
+
+---
+
+## 📊 Metrics
+- **Start Time:**
+- **End Time:**
+- **Focus Score (1-5):** {{Focus Score}}
+- **Completion %:** {{Percent Done}}%
+- **Energy Level:** High/Medium/Low"
+"5","Using the Skeleton in Templates","Now that the Master Skeleton is created, you can add it to any template:
+1. In your template, type `/synced`.
+2. Select 'Insert existing', then choose your 'Master Task Skeleton' from the list.
+3. It will appear, and you can add any activity-specific content below it."

@@ -1,0 +1,21 @@
+Name,Type,Status,Priority,Related Resource,Due Date,Description,Time Estimate,Category,Project Phase
+Complete OOP Practice,Task,In Progress,High,Python Tutorial,2023-11-05,Finish polymorphism exercises,60 minutes,Coding,Practice
+Create Grammar Study Plan,Task,Not Started,Medium,Grammar DB,2023-10-28,Plan weekly grammar exercises,30 minutes,Language,Planning
+Record Pronunciation Session,Task,In Progress,High,Pronunciation & Vocal,2023-10-25,Record and analyze accent,45 minutes,Language,Practice
+Watch TED Talk Summary,Task,Completed,Low,YouTube TedTalk,2023-10-24,Watch and summarize 1 talk,30 minutes,Language,Learning
+Update Language Library,Task,Not Started,Medium,Language Library,2023-11-02,Add new reading materials,60 minutes,Language,Maintenance
+Reading Comprehension Test,Task,In Progress,High,Reading & Vocabulary,2023-10-27,Complete advanced reading test,45 minutes,Language,Assessment
+Add Books to Reading List,Task,Not Started,Low,Reading_List,2023-11-10,Research and add 3 new books,40 minutes,Language,Curating
+AI Vocabulary Session,Task,In Progress,High,Vocabulary_AI,2023-10-26,Complete spaced repetition set,25 minutes,Language,Practice
+Health Metrics Review,Task,Not Started,Medium,Health_Care,2023-10-29,Analyze weekly health data,35 minutes,Health,Review
+Update Tracker Sheet,Task,In Progress,High,Tracker Sheet,2023-10-24,Log week's gym performance,20 minutes,Health,Tracking
+Research Biomechanics,Task,Not Started,Low,Scientific Resource,2023-11-15,Study exercise physiology,90 minutes,Knowledge,Research
+Learn Gym Terminology,Task,Completed,Low,Gym Term,2023-10-23,Study 10 new exercise terms,30 minutes,Fitness,Education
+Organize Home Gym,Task,In Progress,Medium,Home Gym,2023-10-28,Clean and reorganize equipment,60 minutes,Fitness,Maintenance
+Update Workout Routine,Task,Not Started,High,Gym Routine,2023-10-26,Plan next week's workouts,40 minutes,Fitness,Planning
+Health Tracker Sync,Task,In Progress,High,Personal Health Tracker,2023-10-25,Sync all health metrics,25 minutes,Health,Data Entry
+Create Fitness Program,Task,Not Started,High,Fitness & Gym Planner,2023-11-05,Design 12-week program,120 minutes,Fitness,Programming
+Grammar Advanced Clauses,Task,Not Started,Medium,Grammar DB,2023-11-01,Practice complex sentences,50 minutes,Language,Practice
+Vocal Warmup Routine,Task,In Progress,High,Pronunciation & Vocal,2023-10-27,Daily warmup exercises,15 minutes,Language,Routine
+Meditation Session,Task,Completed,Medium,Meditation Guide,2023-10-23,15min extended session,15 minutes,Mindfulness,Practice
+Python Project Setup,Task,Not Started,High,Python Tutorial,2023-11-08,Initialize new OOP project,90 minutes,Coding,Development

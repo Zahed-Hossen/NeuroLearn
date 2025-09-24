@@ -1,0 +1,2226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroLearn Lab | Your Personal Brain Power Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        :root {
+            --focus-blue: #4f46e5;
+            --energy-orange: #f59e0b;
+            --success-green: #10b981;
+            --calm-cyan: #06b6d4;
+            --creative-purple: #8b5cf6;
+            --alert-red: #ef4444;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text-light: rgba(255, 255, 255, 0.9);
+            --text-lighter: rgba(255, 255, 255, 0.7);
+            --dark-bg: #0f172a;
+        }
+
+        body {
+            background: linear-gradient(-45deg, #1e3c72, #2a5298, #6a11cb, #2575fc);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            color: var(--text-light);
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .logo h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, var(--focus-blue), var(--creative-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: breathing 3s ease-in-out infinite;
+        }
+
+        @keyframes breathing {
+            0%, 100% { text-shadow: 0 0 10px rgba(79, 70, 229, 0.5); }
+            50% { text-shadow: 0 0 20px rgba(79, 70, 229, 0.8), 0 0 30px rgba(79, 70, 229, 0.6); }
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            padding: 5px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 50px;
+            background: transparent;
+            color: var(--text-lighter);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .tab.active {
+            background: var(--focus-blue);
+            color: white;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+        }
+
+        .tab:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        @media (min-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            width: 100%;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .card-header h2 {
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toggle-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            width: 50px;
+            height: 26px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-btn.active {
+            background: var(--success-green);
+        }
+
+        .toggle-btn::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-btn.active::after {
+            left: calc(100% - 23px);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Focus Timer Styles */
+        .timer-display {
+            position: relative;
+            width: 100%;
+            max-width: 300px;
+            height: 300px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .progress-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring circle {
+            fill: transparent;
+            stroke-width: 8;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.5s ease;
+        }
+
+        .progress-bg {
+            stroke: rgba(255, 255, 255, 0.1);
+        }
+
+        .progress-fill {
+            stroke: var(--focus-blue);
+            stroke-dasharray: 879.2;
+            stroke-dashoffset: 879.2;
+        }
+
+        .time {
+            font-size: 4rem;
+            font-weight: 700;
+            z-index: 10;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .timer-display {
+                height: 250px;
+            }
+
+            .time {
+                font-size: 3.2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .timer-display {
+                height: 200px;
+            }
+
+            .time {
+                font-size: 2.5rem;
+            }
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn-start {
+            background: var(--success-green);
+            color: white;
+        }
+
+        .btn-pause {
+            background: var(--energy-orange);
+            color: white;
+        }
+
+        .btn-reset {
+            background: var(--alert-red);
+            color: white;
+        }
+
+        .mode-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .mode-btn {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .mode-btn.active {
+            background: var(--focus-blue);
+            box-shadow: 0 0 15px rgba(79, 70, 229, 0.5);
+        }
+
+        .mode-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .sound-waves {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 20px;
+            height: 30px;
+            align-items: flex-end;
+        }
+
+        .wave {
+            width: 6px;
+            background: var(--focus-blue);
+            border-radius: 3px;
+            animation: wavePulse 1.5s ease-in-out infinite;
+            animation-play-state: paused;
+        }
+
+        .wave:nth-child(2) { animation-delay: 0.2s; }
+        .wave:nth-child(3) { animation-delay: 0.4s; }
+        .wave:nth-child(4) { animation-delay: 0.6s; }
+        .wave:nth-child(5) { animation-delay: 0.8s; }
+
+        @keyframes wavePulse {
+            0%, 100% { height: 5px; }
+            50% { height: 25px; }
+        }
+
+        .active-session {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-light);
+            padding: 10px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Memory Palace Styles */
+        .palace-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .palace-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .palace-visual {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            min-height: 300px;
+        }
+
+        .loci-point {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--focus-blue);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .loci-point:hover {
+            transform: scale(1.5);
+            background: var(--energy-orange);
+        }
+
+        .loci-point.active {
+            background: var(--alert-red);
+            box-shadow: 0 0 15px var(--alert-red);
+        }
+
+        .palace-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .palace-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .palace-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            font-size: 1rem;
+        }
+
+        .palace-input input:focus {
+            outline: none;
+            border-color: var(--focus-blue);
+        }
+
+        .palace-list {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .palace-item {
+            padding: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .palace-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Spaced Repetition Styles */
+        .sr-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .sr-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .flashcard {
+            perspective: 1000px;
+            height: 300px;
+            cursor: pointer;
+        }
+
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+        }
+
+        .flashcard-back {
+            transform: rotateY(180deg);
+            background: rgba(79, 70, 229, 0.2);
+        }
+
+        .sr-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .difficulty-btns {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .difficulty-btn {
+            flex: 1;
+            min-width: 80px;
+            padding: 12px;
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .difficulty-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .difficulty-btn.easy { border-color: var(--success-green); }
+        .difficulty-btn.medium { border-color: var(--energy-orange); }
+        .difficulty-btn.hard { border-color: var(--alert-red); }
+
+        .stats {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .stat-item:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Mind Mapping Styles */
+        .mindmap-container {
+            height: 400px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .node {
+            position: absolute;
+            padding: 10px 15px;
+            background: var(--creative-purple);
+            border-radius: 50px;
+            cursor: pointer;
+            min-width: 100px;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+        }
+
+        .node:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .node.central {
+            background: var(--focus-blue);
+            font-weight: bold;
+        }
+
+        .node-connection {
+            position: absolute;
+            height: 2px;
+            background: var(--text-lighter);
+            transform-origin: 0 0;
+            z-index: 5;
+        }
+
+        .mindmap-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        /* Speed Reading Styles */
+        .reading-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 992px) {
+            .reading-container {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+
+        .reading-text {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            height: 300px;
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+
+        .reading-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .speed-slider {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            outline: none;
+            min-width: 150px;
+        }
+
+        .speed-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--focus-blue);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .rsvp-container {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            font-size: 2.5rem;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        /* Cognitive Health Styles */
+        .health-grid {
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+            gap: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .health-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .health-metric {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .health-metric:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .metric-progress {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .metric-progress-fill {
+            height: 100%;
+            background: var(--success-green);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .health-tips {
+            grid-column: 1 / -1;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .tip-item {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tip-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            font-size: 1.5rem;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-light);
+            cursor: pointer;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            font-size: 1rem;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--focus-blue);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        /* Particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.5;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: white;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100px) translateX(100px); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-brain fa-2x" style="color: #4f46e5;"></i>
+                <h1>NeuroLearn Lab</h1>
+            </div>
+            <div class="nav-tabs">
+                <button class="tab active" data-tab="focus-timer">Focus Timer</button>
+                <button class="tab" data-tab="memory-palace">Memory Palace</button>
+                <button class="tab" data-tab="spaced-repetition">Spaced Repetition</button>
+                <button class="tab" data-tab="mind-mapping">Mind Mapping</button>
+                <button class="tab" data-tab="speed-reading">Speed Reading</button>
+                <button class="tab" data-tab="cognitive-health">Cognitive Health</button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Focus Timer Tab -->
+            <div class="tab-content active" id="focus-timer">
+                <div class="glass-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-clock"></i> Focus Timer</h2>
+                        <div class="toggle-btn active" id="timer-toggle">
+                            <span class="toggle-slider"></span>
+                        </div>
+                    </div>
+
+                    <div class="timer-display">
+                        <svg class="progress-ring" width="300" height="300">
+                            <circle class="progress-bg" cx="150" cy="150" r="140"></circle>
+                            <circle class="progress-fill" cx="150" cy="150" r="140"></circle>
+                        </svg>
+                        <div class="time">25:00</div>
+                    </div>
+
+                    <div class="sound-waves">
+                        <div class="wave"></div>
+                        <div class="wave"></div>
+                        <div class="wave"></div>
+                        <div class="wave"></div>
+                        <div class="wave"></div>
+                    </div>
+
+                    <div class="active-session">Focus Session: Pomodoro Technique</div>
+
+                    <div class="timer-controls">
+                        <button class="btn btn-start" id="start-timer"><i class="fas fa-play"></i> Start</button>
+                        <button class="btn btn-pause" id="pause-timer"><i class="fas fa-pause"></i> Pause</button>
+                        <button class="btn btn-reset" id="reset-timer"><i class="fas fa-redo"></i> Reset</button>
+                    </div>
+
+                    <div class="mode-selector">
+                        <button class="mode-btn active" data-time="1500">Pomodoro</button>
+                        <button class="mode-btn" data-time="2700">Deep Work</button>
+                        <button class="mode-btn" data-time="300">Spaced Repetition</button>
+                        <button class="mode-btn" data-time="1200">Memory Palace</button>
+                        <button class="mode-btn" data-time="1800">Mind Mapping</button>
+                        <button class="mode-btn" data-time="900">Ultralearning</button>
+                        <button class="mode-btn" id="custom-mode-btn">Custom</button>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-brain"></i> Neuroscience Insights</h2>
+                    </div>
+                    <div class="technique-card memory">
+                        <h3><i class="fas fa-wave-square"></i> Brainwave Optimization</h3>
+                        <p>Focus timer aligns with your brain's natural ultradian rhythms (90-120 minute cycles). The 25-minute sessions optimize theta-to-alpha wave transitions for enhanced focus and creativity.</p>
+                    </div>
+                    <div class="technique-card learning">
+                        <h3><i class="fas fa-network-wired"></i> Neuroplasticity Activation</h3>
+                        <p>Regular focused sessions strengthen neural pathways through Long-Term Potentiation (LTP). Each session builds myelin sheath around neurons, making recall faster and more efficient.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Memory Palace Tab -->
+            <div class="tab-content" id="memory-palace">
+                <div class="glass-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-landmark"></i> Memory Palace Builder</h2>
+                        <div class="toggle-btn active" id="palace-toggle">
+                            <span class="toggle-slider"></span>
+                        </div>
+                    </div>
+
+                    <div class="palace-container">
+                        <div class="palace-visual" id="palace-visual">
+                            <!-- Loci points will be added here dynamically -->
+                        </div>
+
+                        <div class="palace-controls">
+                            <div class="palace-input">
+                                <input type="text" id="palace-item-input" placeholder="Enter item to remember">
+                                <button class="btn btn-start" id="add-palace-item">Add</button>
+                            </div>
+
+                            <div class="palace-list" id="palace-list">
+                                <!-- Items will be added dynamically -->
+                            </div>
+
+                            <button class="btn" id="practice-recall">Practice Recall</button>
+                            <button class="btn" id="clear-palace">Clear Palace</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-lightbulb"></i> Neuroscience Behind Memory Palaces</h2>
+                    </div>
+                    <div class="technique-card memory">
+                        <h3><i class="fas fa-map-marked-alt"></i> Spatial Memory Advantage</h3>
+                        <p>The method of loci leverages the hippocampus's natural strength in spatial navigation. By associating information with locations, you engage the same neural circuits used for navigation.</p>
+                    </div>
+                    <div class="technique-card learning">
+                        <h3><i class="fas fa-synapse"></i> Multi-Sensory Encoding</h3>
+                        <p>Memory palaces engage visual, spatial, and emotional centers simultaneously, creating stronger memory traces through cross-modal reinforcement in the brain.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Spaced Repetition Tab -->
+            <div class="tab-content" id="spaced-repetition">
+                <div class="glass-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-calendar-alt"></i> Spaced Repetition System</h2>
+                        <div class="toggle-btn active" id="sr-toggle">
+                            <span class="toggle-slider"></span>
+                        </div>
+                    </div>
+
+                    <div class="sr-container">
+                        <div class="flashcard" id="flashcard">
+                            <div class="flashcard-inner">
+                                <div class="flashcard-front">
+                                    <h3 id="flashcard-question">Click "Add New Card" to create your first flashcard</h3>
+                                </div>
+                                <div class="flashcard-back">
+                                    <p id="flashcard-answer">Answer will appear here</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sr-controls">
+                            <div class="difficulty-btns">
+                                <button class="difficulty-btn easy" data-difficulty="easy">Easy</button>
+                                <button class="difficulty-btn medium" data-difficulty="medium">Medium</button>
+                                <button class="difficulty-btn hard" data-difficulty="hard">Hard</button>
+                            </div>
+
+                            <div class="stats">
+                                <div class="stat-item">
+                                    <span>Cards due today:</span>
+                                    <span id="cards-due">0</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span>Retention rate:</span>
+                                    <span id="retention-rate">0%</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span>Total cards:</span>
+                                    <span id="total-cards">0</span>
+                                </div>
+                            </div>
+
+                            <button class="btn" id="add-flashcard">Add New Card</button>
+                            <button class="btn" id="next-card">Next Card</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-chart-line"></i> Forgetting Curve Science</h2>
+                    </div>
+                    <div class="technique-card memory">
+                        <h3><i class="fas fa-memory"></i> Optimal Intervals</h3>
+                        <p>Spaced repetition counters Ebbinghaus's forgetting curve by presenting information at psychologically optimal intervals, strengthening memory traces just before they fade.</p>
+                    </div>
+                    <div class="technique-card learning">
+                        <h3><i class="fas fa-dumbbell"></i> Neural Pathway Strengthening</h3>
+                        <p>Each review session triggers Long-Term Potentiation, making neural pathways more efficient. The spacing effect ensures maximum retention with minimal effort.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mind Mapping Tab -->
+            <div class="tab-content" id="mind-mapping">
+                <div class="glass-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-project-diagram"></i> Mind Mapping Tool</h2>
+                        <div class="toggle-btn active" id="mindmap-toggle">
+                            <span class="toggle-slider"></span>
+                        </div>
+                    </div>
+
+                    <div class="mindmap-container" id="mindmap-container">
+                        <!-- Nodes will be added dynamically -->
+                    </div>
+
+                    <div class="mindmap-controls">
+                        <input type="text" id="node-text" placeholder="Enter node text">
+                        <button class="btn btn-start" id="add-node">Add Node</button>
+                        <button class="btn" id="clear-mindmap">Clear Map</button>
+                        <button class="btn" id="central-node">Set Central Node</button>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-brain"></i> Radiant Thinking & The Brain</h2>
+                    </div>
+                    <div class="technique-card memory">
+                        <h3><i class="fas fa-sitemap"></i> Associative Networks</h3>
+                        <p>Mind maps mirror the brain's natural associative networks, engaging both hemispheres and facilitating better integration of new information with existing knowledge.</p>
+                    </div>
+                    <div class="technique-card learning">
+                        <h3><i class="fas fa-palette"></i> Visual-Spatial Activation</h3>
+                        <p>By engaging visual and spatial processing centers, mind maps create multiple access points to information, enhancing both memory encoding and retrieval.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Speed Reading Tab -->
+            <div class="tab-content" id="speed-reading">
+                <div class="glass-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-eye"></i> Speed Reading Trainer</h2>
+                        <div class="toggle-btn active" id="reading-toggle">
+                            <span class="toggle-slider"></span>
+                        </div>
+                    </div>
+
+                    <div class="reading-container">
+                        <div class="reading-text" id="reading-text">
+                            <p>Neuroplasticity refers to the brain's ability to reorganize itself by forming new neural connections throughout life. This ability allows the neurons in the brain to compensate for injury and disease and to adjust their activities in response to new situations or changes in their environment.</p>
+                            <p>Brain reorganization takes place by mechanisms such as "axonal sprouting" where undamaged axons grow new nerve endings to reconnect neurons whose links were injured or severed. Undamaged axons can also sprout nerve endings and connect with other undamaged nerve cells, forming new neural pathways to accomplish a needed function.</p>
+                            <p>For example, if one hemisphere of the brain is damaged, the intact hemisphere may take over some of its functions. The brain compensates for damage in effect by reorganizing and forming new connections between intact neurons. In order to reconnect, the neurons need to be stimulated through activity.</p>
+                        </div>
+
+                        <div class="reading-controls">
+                            <div class="speed-control">
+                                <span>Speed:</span>
+                                <input type="range" min="100" max="1000" value="300" class="speed-slider" id="speed-slider">
+                                <span id="speed-value">300 WPM</span>
+                            </div>
+
+                            <button class="btn btn-start" id="start-reading">Start Reading</button>
+                            <button class="btn btn-pause" id="pause-reading">Pause</button>
+                            <button class="btn btn-reset" id="reset-reading">Reset</button>
+
+                            <div class="rsvp-container" id="rsvp-display">
+                                Click Start to begin
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-tachometer-alt"></i> Reading & Brain Processing</h2>
+                    </div>
+                    <div class="technique-card memory">
+                        <h3><i class="fas fa-search"></i> Peripheral Vision Expansion</h3>
+                        <p>Speed reading trains your brain to process information in chunks rather than word-by-word, reducing subvocalization and engaging parallel processing capabilities.</p>
+                    </div>
+                    <div class="technique-card learning">
+                        <h3><i class="fas fa-bolt"></i> Cognitive Load Optimization</h3>
+                        <p>By minimizing fixations and regressions, speed reading reduces cognitive load, allowing more mental resources for comprehension and critical thinking.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cognitive Health Tab -->
+            <div class="tab-content" id="cognitive-health">
+                <div class="glass-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-heartbeat"></i> Cognitive Health Dashboard</h2>
+                        <div class="toggle-btn active" id="health-toggle">
+                            <span class="toggle-slider"></span>
+                        </div>
+                    </div>
+
+                    <div class="health-grid">
+                        <div class="health-metric">
+                            <i class="fas fa-brain fa-2x" style="color: var(--focus-blue);"></i>
+                            <h3>Neuroplasticity Index</h3>
+                            <div class="metric-value" id="neuroplasticity-value">87%</div>
+                            <div class="metric-progress">
+                                <div class="metric-progress-fill" style="width: 87%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="health-metric">
+                            <i class="fas fa-memory fa-2x" style="color: var(--creative-purple);"></i>
+                            <h3>Memory Retention</h3>
+                            <div class="metric-value" id="memory-value">92%</div>
+                            <div class="metric-progress">
+                                <div class="metric-progress-fill" style="width: 92%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="health-metric">
+                            <i class="fas fa-fire fa-2x" style="color: var(--energy-orange);"></i>
+                            <h3>Focus Energy</h3>
+                            <div class="metric-value" id="focus-value">78%</div>
+                            <div class="metric-progress">
+                                <div class="metric-progress-fill" style="width: 78%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="health-metric">
+                            <i class="fas fa-running fa-2x" style="color: var(--success-green);"></i>
+                            <h3>Learning Stamina</h3>
+                            <div class="metric-value" id="stamina-value">85%</div>
+                            <div class="metric-progress">
+                                <div class="metric-progress-fill" style="width: 85%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="health-tips">
+                            <h3><i class="fas fa-lightbulb"></i> Neuroscience-Backed Tips</h3>
+                            <div class="tip-item">
+                                <strong>Sleep & Memory Consolidation:</strong> During deep sleep, your brain transfers memories from hippocampus to cortex for long-term storage.
+                            </div>
+                            <div class="tip-item">
+                                <strong>Exercise & BDNF:</strong> Physical activity increases Brain-Derived Neurotrophic Factor, crucial for neurogenesis and synaptic plasticity.
+                            </div>
+                            <div class="tip-item">
+                                <strong>Nutrition & Cognitive Function:</strong> Omega-3 fatty acids support neuronal membrane health and neurotransmitter function.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-chart-bar"></i> Brain Health Analytics</h2>
+                    </div>
+                    <div class="technique-card memory">
+                        <h3><i class="fas fa-wave-square"></i> Sleep Quality Impact</h3>
+                        <p>Each hour of quality sleep below 7-9 hours reduces next-day cognitive performance by approximately 10-15%. Deep sleep phases are critical for memory consolidation.</p>
+                    </div>
+                    <div class="technique-card learning">
+                        <h3><i class="fas fa-water"></i> Hydration & Cognitive Performance</h3>
+                        <p>Even mild dehydration (1-2% of body weight) can impair attention, executive function, and motor coordination. The brain is 75% water by volume.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Custom Timer Modal -->
+    <div class="modal" id="custom-timer-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Set Custom Timer</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="custom-minutes">Minutes</label>
+                    <input type="number" id="custom-minutes" min="1" max="120" value="25">
+                </div>
+                <div class="form-group">
+                    <label for="custom-seconds">Seconds</label>
+                    <input type="number" id="custom-seconds" min="0" max="59" value="0">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-start" id="set-custom-timer">Set Timer</button>
+                <button class="btn btn-reset" id="cancel-custom-timer">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Flashcard Modal -->
+    <div class="modal" id="flashcard-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Flashcard</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="flashcard-question-input">Question</label>
+                    <textarea id="flashcard-question-input" rows="3" placeholder="Enter your question"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="flashcard-answer-input">Answer</label>
+                    <textarea id="flashcard-answer-input" rows="3" placeholder="Enter the answer"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-start" id="save-flashcard">Save Card</button>
+                <button class="btn btn-reset" id="cancel-flashcard">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        const appState = {
+            // Timer state
+            timer: {
+                timeLeft: 1500, // 25 minutes in seconds
+                isRunning: false,
+                intervalId: null,
+                currentMode: 'pomodoro',
+                modes: {
+                    pomodoro: { time: 1500, name: 'Pomodoro Technique', color: 'var(--focus-blue)' },
+                    'deep-work': { time: 2700, name: 'Deep Work Session', color: 'var(--calm-cyan)' },
+                    'spaced-repetition': { time: 300, name: 'Spaced Repetition', color: 'var(--success-green)' },
+                    'memory-palace': { time: 1200, name: 'Memory Palace Training', color: 'var(--creative-purple)' },
+                    'mind-mapping': { time: 1800, name: 'Mind Mapping Session', color: 'var(--energy-orange)' },
+                    ultralearning: { time: 900, name: 'Ultralearning Sprint', color: 'var(--alert-red)' },
+                    custom: { time: 1500, name: 'Custom Session', color: 'var(--focus-blue)' }
+                }
+            },
+
+            // Memory Palace state
+            memoryPalace: {
+                items: [],
+                lociPoints: [
+                    { id: 1, top: '20%', left: '30%' },
+                    { id: 2, top: '40%', left: '60%' },
+                    { id: 3, top: '70%', left: '40%' },
+                    { id: 4, top: '50%', left: '20%' },
+                    { id: 5, top: '30%', left: '70%' },
+                    { id: 6, top: '70%', left: '70%' }
+                ],
+                selectedLocus: null
+            },
+
+            // Spaced Repetition state
+            spacedRepetition: {
+                cards: [],
+                currentCardIndex: 0,
+                // Initialize with some sample cards
+                sampleCards: [
+                    { question: "What is neuroplasticity?", answer: "The brain's ability to reorganize itself by forming new neural connections throughout life." },
+                    { question: "What is the hippocampus responsible for?", answer: "The hippocampus is critical for memory formation and spatial navigation." },
+                    { question: "What are the benefits of spaced repetition?", answer: "Spaced repetition improves long-term retention by reviewing information at optimal intervals." }
+                ]
+            },
+
+            // Mind Mapping state
+            mindMap: {
+                nodes: [],
+                connections: [],
+                centralNode: null
+            },
+
+            // Speed Reading state
+            speedReading: {
+                isReading: false,
+                currentWordIndex: 0,
+                readerInterval: null,
+                words: []
+            },
+
+            // Cognitive Health state
+            cognitiveHealth: {
+                metrics: {
+                    neuroplasticity: 87,
+                    memory: 92,
+                    focus: 78,
+                    stamina: 85
+                }
+            },
+
+            // UI state
+            ui: {
+                currentTab: 'focus-timer',
+                toggles: {
+                    'timer-toggle': true,
+                    'palace-toggle': true,
+                    'sr-toggle': true,
+                    'mindmap-toggle': true,
+                    'reading-toggle': true,
+                    'health-toggle': true
+                }
+            }
+        };
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+
+        function initializeApp() {
+            // Create floating particles
+            createParticles();
+
+            // Initialize all modules
+            initializeTimer();
+            initializeMemoryPalace();
+            initializeSpacedRepetition();
+            initializeMindMapping();
+            initializeSpeedReading();
+            initializeCognitiveHealth();
+
+            // Set up tab navigation
+            initializeTabs();
+
+            // Set up toggle buttons
+            initializeToggles();
+
+            // Set up modals
+            initializeModals();
+
+            // Load any saved data from localStorage
+            loadSavedData();
+        }
+
+        function initializeTimer() {
+            const timeDisplay = document.querySelector('.time');
+            const progressFill = document.querySelector('.progress-fill');
+            const startBtn = document.getElementById('start-timer');
+            const pauseBtn = document.getElementById('pause-timer');
+            const resetBtn = document.getElementById('reset-timer');
+            const modeBtns = document.querySelectorAll('.mode-btn');
+            const soundWaves = document.querySelectorAll('.wave');
+            const activeSession = document.querySelector('.active-session');
+            const customModeBtn = document.getElementById('custom-mode-btn');
+
+            // Update the timer display
+            updateTimerDisplay();
+
+            // Event listeners
+            startBtn.addEventListener('click', startTimer);
+            pauseBtn.addEventListener('click', pauseTimer);
+            resetBtn.addEventListener('click', resetTimer);
+
+            modeBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (this.id === 'custom-mode-btn') {
+                        openModal('custom-timer-modal');
+                        return;
+                    }
+
+                    // Remove active class from all buttons
+                    modeBtns.forEach(b => b.classList.remove('active'));
+
+                    // Add active class to clicked button
+                    this.classList.add('active');
+
+                    // Get the mode from data attribute
+                    const mode = this.textContent.toLowerCase().replace(' ', '-');
+                    appState.timer.currentMode = mode;
+
+                    // Reset timer with new time
+                    appState.timer.timeLeft = appState.timer.modes[mode].time;
+                    updateTimerDisplay();
+
+                    // Update session info
+                    activeSession.textContent = `Focus Session: ${appState.timer.modes[mode].name}`;
+
+                    // Update progress ring color
+                    progressFill.style.stroke = appState.timer.modes[mode].color;
+                });
+            });
+
+            // Timer functions
+            function startTimer() {
+                if (appState.timer.isRunning) return;
+
+                appState.timer.isRunning = true;
+                startBtn.disabled = true;
+
+                // Animate sound waves
+                soundWaves.forEach(wave => {
+                    wave.style.animationPlayState = 'running';
+                });
+
+                appState.timer.intervalId = setInterval(() => {
+                    appState.timer.timeLeft--;
+                    updateTimerDisplay();
+
+                    if (appState.timer.timeLeft <= 0) {
+                        timerComplete();
+                    }
+                }, 1000);
+            }
+
+            function pauseTimer() {
+                if (!appState.timer.isRunning) return;
+
+                appState.timer.isRunning = false;
+                startBtn.disabled = false;
+                clearInterval(appState.timer.intervalId);
+
+                // Pause sound waves
+                soundWaves.forEach(wave => {
+                    wave.style.animationPlayState = 'paused';
+                });
+            }
+
+            function resetTimer() {
+                pauseTimer();
+                appState.timer.timeLeft = appState.timer.modes[appState.timer.currentMode].time;
+                updateTimerDisplay();
+            }
+
+            function timerComplete() {
+                pauseTimer();
+
+                // Show notification
+                activeSession.textContent = 'Session Complete! Take a Break.';
+                activeSession.style.background = 'rgba(16, 185, 129, 0.3)';
+
+                // Reset after 5 seconds
+                setTimeout(() => {
+                    activeSession.textContent = `Focus Session: ${appState.timer.modes[appState.timer.currentMode].name}`;
+                    activeSession.style.background = 'rgba(255, 255, 255, 0.1)';
+                    resetTimer();
+                }, 5000);
+            }
+
+            function updateTimerDisplay() {
+                const minutes = Math.floor(appState.timer.timeLeft / 60);
+                const seconds = appState.timer.timeLeft % 60;
+                timeDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+                // Update progress ring
+                const circumference = 2 * Math.PI * 140;
+                const offset = circumference - (appState.timer.timeLeft / appState.timer.modes[appState.timer.currentMode].time) * circumference;
+                progressFill.style.strokeDashoffset = offset;
+            }
+
+            // Custom timer functionality
+            document.getElementById('set-custom-timer').addEventListener('click', function() {
+                const minutes = parseInt(document.getElementById('custom-minutes').value) || 0;
+                const seconds = parseInt(document.getElementById('custom-seconds').value) || 0;
+                const totalSeconds = minutes * 60 + seconds;
+
+                if (totalSeconds > 0) {
+                    // Remove active class from all buttons
+                    modeBtns.forEach(b => b.classList.remove('active'));
+
+                    // Set custom mode
+                    appState.timer.currentMode = 'custom';
+                    appState.timer.modes.custom.time = totalSeconds;
+                    appState.timer.modes.custom.name = 'Custom Session';
+
+                    // Reset timer with custom time
+                    appState.timer.timeLeft = totalSeconds;
+                    updateTimerDisplay();
+
+                    // Update session info
+                    activeSession.textContent = `Focus Session: ${appState.timer.modes.custom.name}`;
+
+                    // Update progress ring color
+                    progressFill.style.stroke = appState.timer.modes.custom.color;
+
+                    closeModal('custom-timer-modal');
+                } else {
+                    alert('Please enter a valid time (at least 1 second)');
+                }
+            });
+        }
+
+        function initializeMemoryPalace() {
+            const palaceVisual = document.getElementById('palace-visual');
+            const palaceList = document.getElementById('palace-list');
+            const addItemBtn = document.getElementById('add-palace-item');
+            const practiceRecallBtn = document.getElementById('practice-recall');
+            const clearPalaceBtn = document.getElementById('clear-palace');
+            const itemInput = document.getElementById('palace-item-input');
+
+            // Create loci points
+            appState.memoryPalace.lociPoints.forEach(point => {
+                const locusElement = document.createElement('div');
+                locusElement.className = 'loci-point';
+                locusElement.style.top = point.top;
+                locusElement.style.left = point.left;
+                locusElement.setAttribute('data-id', point.id);
+                locusElement.textContent = point.id;
+
+                locusElement.addEventListener('click', function() {
+                    // Toggle active state
+                    document.querySelectorAll('.loci-point').forEach(p => p.classList.remove('active'));
+                    this.classList.add('active');
+                    appState.memoryPalace.selectedLocus = point.id;
+                });
+
+                palaceVisual.appendChild(locusElement);
+            });
+
+            // Add item functionality
+            addItemBtn.addEventListener('click', function() {
+                const itemText = itemInput.value.trim();
+                if (itemText && appState.memoryPalace.selectedLocus) {
+                    // Add item to state
+                    appState.memoryPalace.items.push({
+                        id: Date.now(),
+                        text: itemText,
+                        locusId: appState.memoryPalace.selectedLocus
+                    });
+
+                    // Update UI
+                    updateMemoryPalaceList();
+
+                    // Clear input
+                    itemInput.value = '';
+                } else if (!appState.memoryPalace.selectedLocus) {
+                    alert('Please select a locus point first by clicking on one of the numbered points');
+                } else {
+                    alert('Please enter an item to remember');
+                }
+            });
+
+            // Practice recall functionality
+            practiceRecallBtn.addEventListener('click', function() {
+                if (appState.memoryPalace.items.length === 0) {
+                    alert('Add some items to your memory palace first');
+                    return;
+                }
+
+                // Simple recall practice - show items in random order
+                const recallItems = [...appState.memoryPalace.items].sort(() => Math.random() - 0.5);
+                let currentIndex = 0;
+
+                function showNextItem() {
+                    if (currentIndex >= recallItems.length) {
+                        alert('Recall practice complete!');
+                        return;
+                    }
+
+                    const item = recallItems[currentIndex];
+                    const locus = appState.memoryPalace.lociPoints.find(l => l.id === item.locusId);
+
+                    if (confirm(`Recall the item at locus ${locus.id} (${locus.top}, ${locus.left})\n\nClick OK to reveal the answer`)) {
+                        alert(`The item was: ${item.text}`);
+                        currentIndex++;
+                        showNextItem();
+                    }
+                }
+
+                showNextItem();
+            });
+
+            // Clear palace functionality
+            clearPalaceBtn.addEventListener('click', function() {
+                if (confirm('Are you sure you want to clear all items from your memory palace?')) {
+                    appState.memoryPalace.items = [];
+                    updateMemoryPalaceList();
+                }
+            });
+
+            // Update the memory palace list
+            function updateMemoryPalaceList() {
+                palaceList.innerHTML = '';
+
+                appState.memoryPalace.items.forEach(item => {
+                    const itemElement = document.createElement('div');
+                    itemElement.className = 'palace-item';
+                    itemElement.innerHTML = `
+                        <span>${item.text}</span>
+                        <span>Locus ${item.locusId}</span>
+                    `;
+                    palaceList.appendChild(itemElement);
+                });
+
+                // Show message if no items
+                if (appState.memoryPalace.items.length === 0) {
+                    palaceList.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--text-lighter);">No items added yet</div>';
+                }
+            }
+
+            // Initialize with empty list
+            updateMemoryPalaceList();
+        }
+
+        function initializeSpacedRepetition() {
+            const flashcard = document.getElementById('flashcard');
+            const questionElement = document.getElementById('flashcard-question');
+            const answerElement = document.getElementById('flashcard-answer');
+            const addFlashcardBtn = document.getElementById('add-flashcard');
+            const nextCardBtn = document.getElementById('next-card');
+            const difficultyBtns = document.querySelectorAll('.difficulty-btn');
+            const cardsDueElement = document.getElementById('cards-due');
+            const retentionRateElement = document.getElementById('retention-rate');
+            const totalCardsElement = document.getElementById('total-cards');
+
+            // Initialize with sample cards if no cards exist
+            if (appState.spacedRepetition.cards.length === 0) {
+                appState.spacedRepetition.cards = appState.spacedRepetition.sampleCards.map((card, index) => ({
+                    id: index + 1,
+                    question: card.question,
+                    answer: card.answer,
+                    nextReview: new Date(),
+                    interval: 1,
+                    ease: 2.5,
+                    reviews: 0
+                }));
+            }
+
+            // Update stats
+            updateSpacedRepetitionStats();
+
+            // Show first card
+            showCard(appState.spacedRepetition.currentCardIndex);
+
+            // Flashcard flip functionality
+            flashcard.addEventListener('click', function() {
+                this.classList.toggle('flipped');
+            });
+
+            // Add flashcard functionality
+            addFlashcardBtn.addEventListener('click', function() {
+                openModal('flashcard-modal');
+            });
+
+            // Next card functionality
+            nextCardBtn.addEventListener('click', function() {
+                appState.spacedRepetition.currentCardIndex =
+                    (appState.spacedRepetition.currentCardIndex + 1) % appState.spacedRepetition.cards.length;
+                showCard(appState.spacedRepetition.currentCardIndex);
+                flashcard.classList.remove('flipped');
+            });
+
+            // Difficulty buttons functionality
+            difficultyBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const difficulty = this.getAttribute('data-difficulty');
+                    rateCard(difficulty);
+
+                    // Move to next card after a short delay
+                    setTimeout(() => {
+                        appState.spacedRepetition.currentCardIndex =
+                            (appState.spacedRepetition.currentCardIndex + 1) % appState.spacedRepetition.cards.length;
+                        showCard(appState.spacedRepetition.currentCardIndex);
+                        flashcard.classList.remove('flipped');
+                    }, 1000);
+                });
+            });
+
+            // Save flashcard functionality
+            document.getElementById('save-flashcard').addEventListener('click', function() {
+                const question = document.getElementById('flashcard-question-input').value.trim();
+                const answer = document.getElementById('flashcard-answer-input').value.trim();
+
+                if (question && answer) {
+                    // Add new card to state
+                    appState.spacedRepetition.cards.push({
+                        id: Date.now(),
+                        question: question,
+                        answer: answer,
+                        nextReview: new Date(),
+                        interval: 1,
+                        ease: 2.5,
+                        reviews: 0
+                    });
+
+                    // Update UI
+                    updateSpacedRepetitionStats();
+                    appState.spacedRepetition.currentCardIndex = appState.spacedRepetition.cards.length - 1;
+                    showCard(appState.spacedRepetition.currentCardIndex);
+
+                    // Close modal and clear inputs
+                    closeModal('flashcard-modal');
+                    document.getElementById('flashcard-question-input').value = '';
+                    document.getElementById('flashcard-answer-input').value = '';
+                } else {
+                    alert('Please enter both a question and an answer');
+                }
+            });
+
+            // Show a specific card
+            function showCard(index) {
+                if (appState.spacedRepetition.cards.length > 0) {
+                    const card = appState.spacedRepetition.cards[index];
+                    questionElement.textContent = card.question;
+                    answerElement.textContent = card.answer;
+                } else {
+                    questionElement.textContent = "No flashcards available. Add some cards to get started!";
+                    answerElement.textContent = "";
+                }
+            }
+
+            // Rate a card based on difficulty
+            function rateCard(difficulty) {
+                const card = appState.spacedRepetition.cards[appState.spacedRepetition.currentCardIndex];
+
+                // Simple spaced repetition algorithm
+                if (difficulty === 'easy') {
+                    card.interval *= 2.5;
+                } else if (difficulty === 'medium') {
+                    card.interval *= 1.5;
+                } else if (difficulty === 'hard') {
+                    card.interval = Math.max(1, card.interval * 0.8);
+                }
+
+                card.reviews++;
+                card.nextReview = new Date(Date.now() + card.interval * 24 * 60 * 60 * 1000); // days to milliseconds
+
+                updateSpacedRepetitionStats();
+            }
+
+            // Update statistics
+            function updateSpacedRepetitionStats() {
+                const totalCards = appState.spacedRepetition.cards.length;
+                const dueCards = appState.spacedRepetition.cards.filter(card => new Date(card.nextReview) <= new Date()).length;
+                const retentionRate = totalCards > 0 ? Math.round((totalCards - dueCards) / totalCards * 100) : 0;
+
+                cardsDueElement.textContent = dueCards;
+                retentionRateElement.textContent = `${retentionRate}%`;
+                totalCardsElement.textContent = totalCards;
+            }
+        }
+
+        function initializeMindMapping() {
+            const mindmapContainer = document.getElementById('mindmap-container');
+            const addNodeBtn = document.getElementById('add-node');
+            const clearMapBtn = document.getElementById('clear-mindmap');
+            const centralNodeBtn = document.getElementById('central-node');
+            const nodeTextInput = document.getElementById('node-text');
+
+            // Add sample central node if none exists
+            if (appState.mindMap.nodes.length === 0) {
+                addCentralNode('Learning Techniques');
+            }
+
+            // Add node functionality
+            addNodeBtn.addEventListener('click', function() {
+                const text = nodeTextInput.value.trim();
+                if (text) {
+                    addNode(text);
+                    nodeTextInput.value = '';
+                } else {
+                    alert('Please enter some text for the node');
+                }
+            });
+
+            // Clear map functionality
+            clearMapBtn.addEventListener('click', function() {
+                if (confirm('Are you sure you want to clear the mind map?')) {
+                    appState.mindMap.nodes = [];
+                    appState.mindMap.connections = [];
+                    appState.mindMap.centralNode = null;
+                    renderMindMap();
+
+                    // Add a new central node
+                    addCentralNode('New Topic');
+                }
+            });
+
+            // Set central node functionality
+            centralNodeBtn.addEventListener('click', function() {
+                const text = nodeTextInput.value.trim() || 'Central Topic';
+                if (appState.mindMap.centralNode) {
+                    // Update existing central node
+                    appState.mindMap.centralNode.text = text;
+                } else {
+                    // Add new central node
+                    addCentralNode(text);
+                }
+                nodeTextInput.value = '';
+                renderMindMap();
+            });
+
+            // Add a central node
+            function addCentralNode(text) {
+                appState.mindMap.centralNode = {
+                    id: Date.now(),
+                    text: text,
+                    x: 50,
+                    y: 50,
+                    isCentral: true
+                };
+
+                appState.mindMap.nodes = [appState.mindMap.centralNode];
+                renderMindMap();
+            }
+
+            // Add a regular node
+            function addNode(text) {
+                if (!appState.mindMap.centralNode) {
+                    alert('Please create a central node first');
+                    return;
+                }
+
+                // Calculate position around the central node
+                const angle = Math.random() * Math.PI * 2;
+                const distance = 30 + Math.random() * 20;
+                const x = appState.mindMap.centralNode.x + Math.cos(angle) * distance;
+                const y = appState.mindMap.centralNode.y + Math.sin(angle) * distance;
+
+                const newNode = {
+                    id: Date.now(),
+                    text: text,
+                    x: x,
+                    y: y,
+                    isCentral: false
+                };
+
+                appState.mindMap.nodes.push(newNode);
+
+                // Add connection to central node
+                appState.mindMap.connections.push({
+                    from: appState.mindMap.centralNode.id,
+                    to: newNode.id
+                });
+
+                renderMindMap();
+            }
+
+            // Render the mind map
+            function renderMindMap() {
+                mindmapContainer.innerHTML = '';
+
+                // Render connections
+                appState.mindMap.connections.forEach(conn => {
+                    const fromNode = appState.mindMap.nodes.find(n => n.id === conn.from);
+                    const toNode = appState.mindMap.nodes.find(n => n.id === conn.to);
+
+                    if (fromNode && toNode) {
+                        const connection = document.createElement('div');
+                        connection.className = 'node-connection';
+
+                        // Calculate position and rotation
+                        const dx = toNode.x - fromNode.x;
+                        const dy = toNode.y - fromNode.y;
+                        const length = Math.sqrt(dx * dx + dy * dy);
+                        const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+
+                        connection.style.width = `${length}%`;
+                        connection.style.left = `${fromNode.x}%`;
+                        connection.style.top = `${fromNode.y}%`;
+                        connection.style.transform = `rotate(${angle}deg)`;
+
+                        mindmapContainer.appendChild(connection);
+                    }
+                });
+
+                // Render nodes
+                appState.mindMap.nodes.forEach(node => {
+                    const nodeElement = document.createElement('div');
+                    nodeElement.className = `node ${node.isCentral ? 'central' : ''}`;
+                    nodeElement.textContent = node.text;
+                    nodeElement.style.left = `${node.x}%`;
+                    nodeElement.style.top = `${node.y}%`;
+
+                    // Make nodes draggable
+                    makeDraggable(nodeElement, node);
+
+                    mindmapContainer.appendChild(nodeElement);
+                });
+            }
+
+            // Make nodes draggable
+            function makeDraggable(element, node) {
+                let isDragging = false;
+                let offsetX, offsetY;
+
+                element.addEventListener('mousedown', startDrag);
+                element.addEventListener('touchstart', startDrag);
+
+                function startDrag(e) {
+                    isDragging = true;
+
+                    if (e.type === 'mousedown') {
+                        offsetX = e.clientX - element.getBoundingClientRect().left;
+                        offsetY = e.clientY - element.getBoundingClientRect().top;
+                    } else if (e.type === 'touchstart') {
+                        offsetX = e.touches[0].clientX - element.getBoundingClientRect().left;
+                        offsetY = e.touches[0].clientY - element.getBoundingClientRect().top;
+                    }
+
+                    document.addEventListener('mousemove', drag);
+                    document.addEventListener('touchmove', drag);
+                    document.addEventListener('mouseup', stopDrag);
+                    document.addEventListener('touchend', stopDrag);
+                }
+
+                function drag(e) {
+                    if (!isDragging) return;
+
+                    let clientX, clientY;
+                    if (e.type === 'mousemove') {
+                        clientX = e.clientX;
+                        clientY = e.clientY;
+                    } else if (e.type === 'touchmove') {
+                        clientX = e.touches[0].clientX;
+                        clientY = e.touches[0].clientY;
+                    }
+
+                    const containerRect = mindmapContainer.getBoundingClientRect();
+                    const x = ((clientX - offsetX - containerRect.left) / containerRect.width) * 100;
+                    const y = ((clientY - offsetY - containerRect.top) / containerRect.height) * 100;
+
+                    // Update node position
+                    node.x = Math.max(5, Math.min(95, x));
+                    node.y = Math.max(5, Math.min(95, y));
+
+                    element.style.left = `${node.x}%`;
+                    element.style.top = `${node.y}%`;
+
+                    // Re-render connections
+                    renderMindMap();
+                }
+
+                function stopDrag() {
+                    isDragging = false;
+                    document.removeEventListener('mousemove', drag);
+                    document.removeEventListener('touchmove', drag);
+                    document.removeEventListener('mouseup', stopDrag);
+                    document.removeEventListener('touchend', stopDrag);
+                }
+            }
+
+            // Initial render
+            renderMindMap();
+        }
+
+        function initializeSpeedReading() {
+            const startReadingBtn = document.getElementById('start-reading');
+            const pauseReadingBtn = document.getElementById('pause-reading');
+            const resetReadingBtn = document.getElementById('reset-reading');
+            const speedSlider = document.getElementById('speed-slider');
+            const speedValue = document.getElementById('speed-value');
+            const rsvpDisplay = document.getElementById('rsvp-display');
+            const readingText = document.getElementById('reading-text');
+
+            // Initialize words from reading text
+            appState.speedReading.words = readingText.textContent.split(/\s+/);
+
+            // Update speed value display
+            speedSlider.addEventListener('input', function() {
+                speedValue.textContent = `${this.value} WPM`;
+            });
+
+            // Start reading functionality
+            startReadingBtn.addEventListener('click', function() {
+                if (appState.speedReading.isReading) return;
+
+                appState.speedReading.isReading = true;
+                const wpm = parseInt(speedSlider.value);
+                const delay = 60000 / wpm; // Convert WPM to milliseconds per word
+
+                appState.speedReading.readerInterval = setInterval(() => {
+                    if (appState.speedReading.currentWordIndex >= appState.speedReading.words.length) {
+                        // Reading complete
+                        clearInterval(appState.speedReading.readerInterval);
+                        appState.speedReading.isReading = false;
+                        rsvpDisplay.textContent = "Reading complete!";
+                        return;
+                    }
+
+                    rsvpDisplay.textContent = appState.speedReading.words[appState.speedReading.currentWordIndex];
+                    appState.speedReading.currentWordIndex++;
+                }, delay);
+            });
+
+            // Pause reading functionality
+            pauseReadingBtn.addEventListener('click', function() {
+                if (!appState.speedReading.isReading) return;
+
+                appState.speedReading.isReading = false;
+                clearInterval(appState.speedReading.readerInterval);
+            });
+
+            // Reset reading functionality
+            resetReadingBtn.addEventListener('click', function() {
+                appState.speedReading.isReading = false;
+                appState.speedReading.currentWordIndex = 0;
+                clearInterval(appState.speedReading.readerInterval);
+                rsvpDisplay.textContent = "Click Start to begin";
+            });
+        }
+
+        function initializeCognitiveHealth() {
+            // Update metrics based on user activity
+            updateCognitiveHealthMetrics();
+
+            // Simulate daily improvement with usage
+            setInterval(() => {
+                // Small random fluctuations to simulate real usage
+                appState.cognitiveHealth.metrics.neuroplasticity =
+                    Math.min(100, Math.max(50, appState.cognitiveHealth.metrics.neuroplasticity + (Math.random() - 0.5)));
+
+                appState.cognitiveHealth.metrics.memory =
+                    Math.min(100, Math.max(60, appState.cognitiveHealth.metrics.memory + (Math.random() - 0.5)));
+
+                appState.cognitiveHealth.metrics.focus =
+                    Math.min(100, Math.max(40, appState.cognitiveHealth.metrics.focus + (Math.random() - 0.5)));
+
+                appState.cognitiveHealth.metrics.stamina =
+                    Math.min(100, Math.max(50, appState.cognitiveHealth.metrics.stamina + (Math.random() - 0.5)));
+
+                updateCognitiveHealthMetrics();
+            }, 30000); // Update every 30 seconds
+        }
+
+        function updateCognitiveHealthMetrics() {
+            document.getElementById('neuroplasticity-value').textContent =
+                `${Math.round(appState.cognitiveHealth.metrics.neuroplasticity)}%`;
+            document.querySelector('#neuroplasticity-value ~ .metric-progress .metric-progress-fill').style.width =
+                `${appState.cognitiveHealth.metrics.neuroplasticity}%`;
+
+            document.getElementById('memory-value').textContent =
+                `${Math.round(appState.cognitiveHealth.metrics.memory)}%`;
+            document.querySelector('#memory-value ~ .metric-progress .metric-progress-fill').style.width =
+                `${appState.cognitiveHealth.metrics.memory}%`;
+
+            document.getElementById('focus-value').textContent =
+                `${Math.round(appState.cognitiveHealth.metrics.focus)}%`;
+            document.querySelector('#focus-value ~ .metric-progress .metric-progress-fill').style.width =
+                `${appState.cognitiveHealth.metrics.focus}%`;
+
+            document.getElementById('stamina-value').textContent =
+                `${Math.round(appState.cognitiveHealth.metrics.stamina)}%`;
+            document.querySelector('#stamina-value ~ .metric-progress .metric-progress-fill').style.width =
+                `${appState.cognitiveHealth.metrics.stamina}%`;
+        }
+
+        function initializeTabs() {
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // Remove active class from all tabs and contents
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(tc => tc.classList.remove('active'));
+
+                    // Add active class to clicked tab and corresponding content
+                    tab.classList.add('active');
+                    const tabId = tab.getAttribute('data-tab');
+                    document.getElementById(tabId).classList.add('active');
+
+                    // Update app state
+                    appState.ui.currentTab = tabId;
+                });
+            });
+        }
+
+        function initializeToggles() {
+            const toggleButtons = document.querySelectorAll('.toggle-btn');
+
+            toggleButtons.forEach(btn => {
+                const toggleId = btn.id;
+
+                // Set initial state from appState
+                if (appState.ui.toggles[toggleId]) {
+                    btn.classList.add('active');
+                }
+
+                btn.addEventListener('click', function() {
+                    this.classList.toggle('active');
+
+                    // Update app state
+                    appState.ui.toggles[toggleId] = this.classList.contains('active');
+
+                    // Specific actions for each toggle
+                    switch(toggleId) {
+                        case 'timer-toggle':
+                            // Toggle timer visibility or functionality
+                            break;
+                        case 'palace-toggle':
+                            // Toggle memory palace functionality
+                            break;
+                        // Add more cases as needed
+                    }
+                });
+            });
+        }
+
+        function initializeModals() {
+            // Custom timer modal
+            const customTimerModal = document.getElementById('custom-timer-modal');
+            const customTimerClose = customTimerModal.querySelector('.close-modal');
+            const cancelCustomTimer = document.getElementById('cancel-custom-timer');
+
+            customTimerClose.addEventListener('click', () => closeModal('custom-timer-modal'));
+            cancelCustomTimer.addEventListener('click', () => closeModal('custom-timer-modal'));
+
+            // Flashcard modal
+            const flashcardModal = document.getElementById('flashcard-modal');
+            const flashcardClose = flashcardModal.querySelector('.close-modal');
+            const cancelFlashcard = document.getElementById('cancel-flashcard');
+
+            flashcardClose.addEventListener('click', () => closeModal('flashcard-modal'));
+            cancelFlashcard.addEventListener('click', () => closeModal('flashcard-modal'));
+
+            // Close modals when clicking outside
+            window.addEventListener('click', (e) => {
+                if (e.target.classList.contains('modal')) {
+                    closeModal(e.target.id);
+                }
+            });
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+
+                // Random position
+                const left = Math.random() * 100;
+                const size = Math.random() * 3 + 1;
+                const delay = Math.random() * 15;
+                const duration = Math.random() * 10 + 10;
+
+                particle.style.left = `${left}%`;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.animationDelay = `${delay}s`;
+                particle.style.animationDuration = `${duration}s`;
+
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        function loadSavedData() {
+            // Load data from localStorage if available
+            const savedData = localStorage.getItem('neurolearn-data');
+            if (savedData) {
+                const parsedData = JSON.parse(savedData);
+
+                // Merge with current appState (careful with complex objects)
+                Object.keys(parsedData).forEach(key => {
+                    if (appState[key] && typeof appState[key] === 'object') {
+                        Object.assign(appState[key], parsedData[key]);
+                    }
+                });
+
+                // Update UI with loaded data
+                if (appState.spacedRepetition.cards.length > 0) {
+                    // Re-initialize spaced repetition with loaded cards
+                    initializeSpacedRepetition();
+                }
+            }
+
+            // Save data periodically
+            setInterval(saveData, 30000); // Save every 30 seconds
+        }
+
+        function saveData() {
+            localStorage.setItem('neurolearn-data', JSON.stringify(appState));
+        }
+    </script>
+</body>
+</html>

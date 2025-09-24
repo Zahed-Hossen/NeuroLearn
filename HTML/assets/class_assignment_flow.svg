@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="576pt" height="91pt" viewBox="0.00 0.00 576.00 90.83">
+<g id="graph0" class="graph" transform="scale(.3454 .3454) rotate(0) translate(4 259)">
+<title>Class &amp; Assignment Flow in SchoolBridge</title>
+<polygon fill="#ffffff" stroke="transparent" points="-4,4 -4,-259 1663.7509,-259 1663.7509,4 -4,4"/>
+<!-- A -->
+<g id="node1" class="node">
+<title>A</title>
+<polygon fill="#add8e6" stroke="#add8e6" points="129.8476,-119.6019 .0508,-119.6019 .0508,-78.3981 129.8476,-78.3981 129.8476,-119.6019"/>
+<text text-anchor="middle" x="64.9492" y="-103.2" font-family="Times,serif" font-size="14.00" fill="#000000">Admin</text>
+<text text-anchor="middle" x="64.9492" y="-86.4" font-family="Times,serif" font-size="14.00" fill="#000000">Generates Invitation</text>
+</g>
+<!-- B -->
+<g id="node2" class="node">
+<title>B</title>
+<polygon fill="#ffffe0" stroke="#ffffe0" points="336.8039,-119.6019 166.9299,-119.6019 166.9299,-78.3981 336.8039,-78.3981 336.8039,-119.6019"/>
+<text text-anchor="middle" x="251.8669" y="-103.2" font-family="Times,serif" font-size="14.00" fill="#000000">User</text>
+<text text-anchor="middle" x="251.8669" y="-86.4" font-family="Times,serif" font-size="14.00" fill="#000000">Receives Deep-Link Token</text>
+</g>
+<!-- A&#45;&gt;B -->
+<g id="edge1" class="edge">
+<title>A-&gt;B</title>
+<path fill="none" stroke="#000000" d="M130.0615,-99C138.6352,-99 147.5604,-99 156.5088,-99"/>
+<polygon fill="#000000" stroke="#000000" points="156.6043,-102.5001 166.6043,-99 156.6042,-95.5001 156.6043,-102.5001"/>
+</g>
+<!-- C -->
+<g id="node3" class="node">
+<title>C</title>
+<polygon fill="#000000" stroke="#000000" points="563.4439,-119.6019 373.6323,-119.6019 373.6323,-78.3981 563.4439,-78.3981 563.4439,-119.6019"/>
+<text text-anchor="middle" x="468.5381" y="-103.2" font-family="Times,serif" font-size="14.00" fill="#000000">User Activation</text>
+<text text-anchor="middle" x="468.5381" y="-86.4" font-family="Times,serif" font-size="14.00" fill="#000000">(Set Password, Role Assigned)</text>
+</g>
+<!-- B&#45;&gt;C -->
+<g id="edge2" class="edge">
+<title>B-&gt;C</title>
+<path fill="none" stroke="#000000" d="M336.8792,-99C345.6655,-99 354.6666,-99 363.6363,-99"/>
+<polygon fill="#000000" stroke="#000000" points="363.7369,-102.5001 373.7369,-99 363.7369,-95.5001 363.7369,-102.5001"/>
+</g>
+<!-- D -->
+<g id="node4" class="node">
+<title>D</title>
+<ellipse fill="#ffb6c1" stroke="#ffb6c1" cx="701.4399" cy="-99" rx="101.3987" ry="29.3315"/>
+<text text-anchor="middle" x="701.4399" y="-103.2" font-family="Times,serif" font-size="14.00" fill="#000000">Role-based Dashboard</text>
+<text text-anchor="middle" x="701.4399" y="-86.4" font-family="Times,serif" font-size="14.00" fill="#000000">(Student / Teacher)</text>
+</g>
+<!-- C&#45;&gt;D -->
+<g id="edge3" class="edge">
+<title>C-&gt;D</title>
+<path fill="none" stroke="#000000" d="M563.2682,-99C572.0524,-99 581.0075,-99 589.9239,-99"/>
+<polygon fill="#000000" stroke="#000000" points="589.9634,-102.5001 599.9633,-99 589.9633,-95.5001 589.9634,-102.5001"/>
+</g>
+<!-- E -->
+<g id="node5" class="node">
+<title>E</title>
+<polygon fill="#f08080" stroke="#f08080" points="1021.851,-187 896.4254,-187 896.4254,-151 1021.851,-151 1021.851,-187"/>
+<text text-anchor="middle" x="959.1382" y="-164.8" font-family="Times,serif" font-size="14.00" fill="#000000">Teacher Dashboard</text>
+</g>
+<!-- D&#45;&gt;E -->
+<g id="edge4" class="edge">
+<title>D-&gt;E</title>
+<path fill="none" stroke="#000000" d="M775.6312,-119.153C810.4113,-128.6005 851.7134,-139.8196 886.3192,-149.2198"/>
+<polygon fill="#000000" stroke="#000000" points="885.791,-152.7031 896.3588,-151.9469 887.626,-145.9478 885.791,-152.7031"/>
+<text text-anchor="middle" x="849.5855" y="-150.2" font-family="Times,serif" font-size="14.00" fill="#000000">If Teacher</text>
+</g>
+<!-- I -->
+<g id="node9" class="node">
+<title>I</title>
+<polygon fill="#000000" stroke="#000000" points="1495.874,-117 1373.0352,-117 1373.0352,-81 1495.874,-81 1495.874,-117"/>
+<text text-anchor="middle" x="1434.4546" y="-94.8" font-family="Times,serif" font-size="14.00" fill="#000000">Student Dashboard</text>
+</g>
+<!-- D&#45;&gt;I -->
+<g id="edge5" class="edge">
+<title>D-&gt;I</title>
+<path fill="none" stroke="#000000" d="M802.9774,-99C953.3788,-99 1231.6686,-99 1362.6931,-99"/>
+<polygon fill="#000000" stroke="#000000" points="1363.0086,-102.5001 1373.0085,-99 1363.0085,-95.5001 1363.0086,-102.5001"/>
+<text text-anchor="middle" x="1067.5443" y="-103.2" font-family="Times,serif" font-size="14.00" fill="#000000">If Student</text>
+</g>
+<!-- F -->
+<g id="node6" class="node">
+<title>F</title>
+<path fill="none" stroke="#add8e6" d="M1214.733,-255C1214.733,-255 1152.0063,-255 1152.0063,-255 1146.0063,-255 1140.0063,-249 1140.0063,-243 1140.0063,-243 1140.0063,-231 1140.0063,-231 1140.0063,-225 1146.0063,-219 1152.0063,-219 1152.0063,-219 1214.733,-219 1214.733,-219 1220.733,-219 1226.733,-225 1226.733,-231 1226.733,-231 1226.733,-243 1226.733,-243 1226.733,-249 1220.733,-255 1214.733,-255"/>
+<text text-anchor="middle" x="1183.3697" y="-232.8" font-family="Times,serif" font-size="14.00" fill="#000000">Create Class</text>
+</g>
+<!-- E&#45;&gt;F -->
+<g id="edge6" class="edge">
+<title>E-&gt;F</title>
+<path fill="none" stroke="#000000" d="M1018.6394,-187.0442C1053.3575,-197.5728 1096.7808,-210.7412 1130.3272,-220.9144"/>
+<polygon fill="#000000" stroke="#000000" points="1129.3696,-224.2814 1139.9549,-223.8341 1131.4011,-217.5826 1129.3696,-224.2814"/>
+</g>
+<!-- G -->
+<g id="node7" class="node">
+<title>G</title>
+<path fill="none" stroke="#add8e6" d="M1232.7835,-201C1232.7835,-201 1133.9559,-201 1133.9559,-201 1127.9559,-201 1121.9559,-195 1121.9559,-189 1121.9559,-189 1121.9559,-177 1121.9559,-177 1121.9559,-171 1127.9559,-165 1133.9559,-165 1133.9559,-165 1232.7835,-165 1232.7835,-165 1238.7835,-165 1244.7835,-171 1244.7835,-177 1244.7835,-177 1244.7835,-189 1244.7835,-189 1244.7835,-195 1238.7835,-201 1232.7835,-201"/>
+<text text-anchor="middle" x="1183.3697" y="-178.8" font-family="Times,serif" font-size="14.00" fill="#000000">Create Assignment</text>
+</g>
+<!-- E&#45;&gt;G -->
+<g id="edge7" class="edge">
+<title>E-&gt;G</title>
+<path fill="none" stroke="#000000" d="M1021.8973,-172.9184C1049.8285,-174.6623 1082.8658,-176.725 1111.7574,-178.5289"/>
+<polygon fill="#000000" stroke="#000000" points="1111.59,-182.0251 1121.7887,-179.1552 1112.0262,-175.0387 1111.59,-182.0251"/>
+</g>
+<!-- H -->
+<g id="node8" class="node">
+<title>H</title>
+<path fill="none" stroke="#add8e6" d="M1241.4209,-147C1241.4209,-147 1125.3185,-147 1125.3185,-147 1119.3185,-147 1113.3185,-141 1113.3185,-135 1113.3185,-135 1113.3185,-123 1113.3185,-123 1113.3185,-117 1119.3185,-111 1125.3185,-111 1125.3185,-111 1241.4209,-111 1241.4209,-111 1247.4209,-111 1253.4209,-117 1253.4209,-123 1253.4209,-123 1253.4209,-135 1253.4209,-135 1253.4209,-141 1247.4209,-147 1241.4209,-147"/>
+<text text-anchor="middle" x="1183.3697" y="-124.8" font-family="Times,serif" font-size="14.00" fill="#000000">Add Students to Class</text>
+</g>
+<!-- E&#45;&gt;H -->
+<g id="edge8" class="edge">
+<title>E-&gt;H</title>
+<path fill="none" stroke="#000000" d="M1021.8973,-157.8046C1047.0571,-153.3164 1076.36,-148.0891 1103.0439,-143.3291"/>
+<polygon fill="#000000" stroke="#000000" points="1103.8986,-146.732 1113.1285,-141.5301 1102.6692,-139.8407 1103.8986,-146.732"/>
+</g>
+<!-- H&#45;&gt;I -->
+<g id="edge9" class="edge">
+<title>H-&gt;I</title>
+<path fill="none" stroke="#000000" d="M1253.6447,-120.6034C1287.7119,-116.533 1328.5628,-111.6521 1362.809,-107.5603"/>
+<polygon fill="#000000" stroke="#000000" points="1363.2306,-111.0349 1372.7447,-106.3732 1362.4,-104.0844 1363.2306,-111.0349"/>
+<text text-anchor="middle" x="1313.1951" y="-122.2" font-family="Times,serif" font-size="14.00" fill="#000000">Student Added</text>
+</g>
+<!-- J -->
+<g id="node10" class="node">
+<title>J</title>
+<path fill="none" stroke="#ffffe0" d="M1630.1414,-203.6019C1630.1414,-203.6019 1562.5238,-203.6019 1562.5238,-203.6019 1556.5238,-203.6019 1550.5238,-197.6019 1550.5238,-191.6019 1550.5238,-191.6019 1550.5238,-174.3981 1550.5238,-174.3981 1550.5238,-168.3981 1556.5238,-162.3981 1562.5238,-162.3981 1562.5238,-162.3981 1630.1414,-162.3981 1630.1414,-162.3981 1636.1414,-162.3981 1642.1414,-168.3981 1642.1414,-174.3981 1642.1414,-174.3981 1642.1414,-191.6019 1642.1414,-191.6019 1642.1414,-197.6019 1636.1414,-203.6019 1630.1414,-203.6019"/>
+<text text-anchor="middle" x="1596.3326" y="-187.2" font-family="Times,serif" font-size="14.00" fill="#000000">View Classes</text>
+<text text-anchor="middle" x="1596.3326" y="-170.4" font-family="Times,serif" font-size="14.00" fill="#000000">(Enrolled)</text>
+</g>
+<!-- I&#45;&gt;J -->
+<g id="edge10" class="edge">
+<title>I-&gt;J</title>
+<path fill="none" stroke="#000000" d="M1466.5671,-117.2451C1485.6857,-127.9484 1510.5118,-141.5708 1532.9143,-153 1536.0471,-154.5983 1539.28,-156.2177 1542.5506,-157.8331"/>
+<polygon fill="#000000" stroke="#000000" points="1541.2936,-161.1141 1551.8156,-162.3543 1544.3635,-154.8232 1541.2936,-161.1141"/>
+</g>
+<!-- K -->
+<g id="node11" class="node">
+<title>K</title>
+<path fill="none" stroke="#ffffe0" d="M1640.898,-144C1640.898,-144 1551.7672,-144 1551.7672,-144 1545.7672,-144 1539.7672,-138 1539.7672,-132 1539.7672,-132 1539.7672,-120 1539.7672,-120 1539.7672,-114 1545.7672,-108 1551.7672,-108 1551.7672,-108 1640.898,-108 1640.898,-108 1646.898,-108 1652.898,-114 1652.898,-120 1652.898,-120 1652.898,-132 1652.898,-132 1652.898,-138 1646.898,-144 1640.898,-144"/>
+<text text-anchor="middle" x="1596.3326" y="-121.8" font-family="Times,serif" font-size="14.00" fill="#000000">View Attendance</text>
+</g>
+<!-- I&#45;&gt;K -->
+<g id="edge11" class="edge">
+<title>I-&gt;K</title>
+<path fill="none" stroke="#000000" d="M1496.1155,-109.2846C1507.0607,-111.1101 1518.5054,-113.019 1529.5839,-114.8668"/>
+<polygon fill="#000000" stroke="#000000" points="1529.1907,-118.3495 1539.6302,-116.5425 1530.3424,-111.4449 1529.1907,-118.3495"/>
+</g>
+<!-- L -->
+<g id="node12" class="node">
+<title>L</title>
+<path fill="none" stroke="#ffffe0" d="M1647.6693,-90C1647.6693,-90 1544.9959,-90 1544.9959,-90 1538.9959,-90 1532.9959,-84 1532.9959,-78 1532.9959,-78 1532.9959,-66 1532.9959,-66 1532.9959,-60 1538.9959,-54 1544.9959,-54 1544.9959,-54 1647.6693,-54 1647.6693,-54 1653.6693,-54 1659.6693,-60 1659.6693,-66 1659.6693,-66 1659.6693,-78 1659.6693,-78 1659.6693,-84 1653.6693,-90 1647.6693,-90"/>
+<text text-anchor="middle" x="1596.3326" y="-67.8" font-family="Times,serif" font-size="14.00" fill="#000000">Submit Assignment</text>
+</g>
+<!-- I&#45;&gt;L -->
+<g id="edge12" class="edge">
+<title>I-&gt;L</title>
+<path fill="none" stroke="#000000" d="M1496.1155,-88.7154C1504.8794,-87.2537 1513.9634,-85.7385 1522.9233,-84.2441"/>
+<polygon fill="#000000" stroke="#000000" points="1523.675,-87.6672 1532.9629,-82.5696 1522.5233,-80.7625 1523.675,-87.6672"/>
+</g>
+<!-- M -->
+<g id="node13" class="node">
+<title>M</title>
+<path fill="none" stroke="#ffffe0" d="M1633.6428,-36C1633.6428,-36 1559.0224,-36 1559.0224,-36 1553.0224,-36 1547.0224,-30 1547.0224,-24 1547.0224,-24 1547.0224,-12 1547.0224,-12 1547.0224,-6 1553.0224,0 1559.0224,0 1559.0224,0 1633.6428,0 1633.6428,0 1639.6428,0 1645.6428,-6 1645.6428,-12 1645.6428,-12 1645.6428,-24 1645.6428,-24 1645.6428,-30 1639.6428,-36 1633.6428,-36"/>
+<text text-anchor="middle" x="1596.3326" y="-13.8" font-family="Times,serif" font-size="14.00" fill="#000000">See Classwork</text>
+</g>
+<!-- I&#45;&gt;M -->
+<g id="edge13" class="edge">
+<title>I-&gt;M</title>
+<path fill="none" stroke="#000000" d="M1465.5219,-80.9288C1484.6966,-70.0352 1509.9405,-56.1565 1532.9143,-45 1536.231,-43.3893 1539.6681,-41.7752 1543.1485,-40.1819"/>
+<polygon fill="#000000" stroke="#000000" points="1544.7169,-43.3144 1552.4094,-36.0292 1541.8527,-36.9272 1544.7169,-43.3144"/>
+</g>
+</g>
+</svg>
